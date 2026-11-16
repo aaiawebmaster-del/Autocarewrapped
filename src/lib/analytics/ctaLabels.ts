@@ -3,6 +3,7 @@ import { EXTERNAL_CTA_LINKS } from '@/lib/externalCtaLinks';
 /** Human-readable labels for reporting — keyed by EXTERNAL_CTA_LINKS property name. */
 export const CTA_DISPLAY_LABELS: Record<keyof typeof EXTERNAL_CTA_LINKS, string> = {
   signUpTeamMembers: 'Sign up team members',
+  exploreMembershipBenefits: 'Explore member benefits',
   exploreAllCommunities: 'Explore all communities',
   exploreAllCommittees: 'Explore all committees',
   browseWebinarLibrary: 'Browse webinar library',

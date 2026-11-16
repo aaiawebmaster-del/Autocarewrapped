@@ -1,0 +1,344 @@
+/*
+ * Combined journey slide (`?journeyLayout=combined`): tenure, contacts, community, and
+ * committee on one dashboard with a shared head-unit screen.
+ */
+
+.journey-layout.journey-layout--combined {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.journey-layout--combined .journey-layout__main.journey-layout__main--combined {
+  flex: 1 1 auto;
+  align-items: stretch;
+  justify-content: stretch;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+}
+
+.journey-combined {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: clamp(10px, 1.6vw, 20px);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: clamp(6px, 1.2vh, 14px) clamp(10px, 2vw, 28px);
+  box-sizing: border-box;
+}
+
+/* ── Stat tiles ─────────────────────────────────────────────────────────────── */
+.journey-combined__tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(6px, 1vw, 12px);
+  min-width: 0;
+  min-height: 0;
+}
+
+.journey-combined__tile {
+  position: relative;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  min-width: 0;
+  min-height: 0;
+  padding: 6px 6px 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse 120% 80% at 50% 0%, rgba(255, 255, 255, 0.06), transparent 60%),
+    linear-gradient(180deg, rgba(20, 22, 28, 0.85) 0%, rgba(6, 7, 10, 0.92) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 4px 14px rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.journey-combined__tile--active {
+  border-color: rgba(var(--brand-primary-rgb), 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 1px rgba(var(--brand-primary-rgb), 0.25),
+    0 0 18px rgba(var(--brand-primary-rgb), 0.2);
+  transform: translateY(-1px);
+}
+
+.journey-combined__tile--selected {
+  border-color: var(--brand-primary);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 0 0 2px rgba(var(--brand-primary-rgb), 0.6),
+    0 0 26px rgba(var(--brand-primary-rgb), 0.32);
+}
+
+.journey-combined__tile-title {
+  flex: 0 0 auto;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(11px, 9cqh, 16px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.journey-combined__tile--selected .journey-combined__tile-title {
+  color: var(--brand-primary);
+}
+
+.journey-combined__gauge.journey-counter-panel__gauge {
+  --journey-counter-dial-height: min(50cqh, 44cqw);
+  --journey-counter-dial-width: min(calc(100cqw - 12px), calc(var(--journey-counter-dial-height) * 2));
+  --journey-counter-dial-gap: 4px;
+  --community-logo-dial-inset: 2px;
+  --journey-counter-stat-min-h: 0;
+  flex: 1 1 auto;
+  align-self: stretch;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.journey-combined__gauge .journey-speedometer-gauge__stat-below,
+.journey-combined__gauge .journey-counter-panel__nav-stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.35em;
+  height: auto;
+  min-height: 0;
+  margin: 2px 0 0;
+  padding: 0;
+}
+
+.journey-combined__gauge .journey-counter-panel__nav-stat::before {
+  display: none;
+}
+
+.journey-combined__gauge .journey-speedometer-gauge__stat-value {
+  color: #f5e6a8;
+  font-size: clamp(16px, 15cqh, 30px);
+  font-weight: 700;
+  text-shadow:
+    0 0 10px rgba(245, 230, 168, 0.35),
+    0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.journey-combined__gauge .journey-speedometer-gauge__stat-label {
+  font-size: clamp(11px, 8cqh, 16px);
+}
+
+.journey-combined__gauge .community-logo-gauge {
+  flex: 0 0 auto;
+  width: var(--journey-counter-dial-width);
+  height: var(--journey-counter-dial-height);
+  min-height: 0;
+}
+
+.journey-combined__gauge .community-logo-gauge .journey-counter-gauge__dial-slot {
+  height: 100%;
+  min-height: 0;
+}
+
+.journey-combined__gauge .journey-speedometer-gauge__stat-label {
+  white-space: nowrap;
+}
+
+.journey-combined__gauge .journey-counter-panel__nav-stat {
+  width: var(--journey-counter-dial-width);
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.journey-combined__tile--community .journey-counter-panel__nav-stat {
+  align-items: center;
+}
+
+/* Shrink the two-line label to its text so the number + label group centers in the box. */
+.journey-combined__tile--community .journey-speedometer-gauge__stat-label {
+  flex: 0 0 auto;
+  width: min-content;
+  font-size: 0.78em;
+  line-height: 1.05;
+  white-space: normal;
+  text-align: left;
+}
+
+.journey-combined__tile-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.journey-combined__tile-hit:focus-visible {
+  outline: 2px solid rgba(var(--brand-primary-rgb), 0.9);
+  outline-offset: -3px;
+}
+
+/* ── Shared head unit ───────────────────────────────────────────────────────── */
+.journey-combined__headunit {
+  container-type: inline-size;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.journey-combined__frame {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+}
+
+.journey-combined__frame-body {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+
+.journey-combined__screen-well {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.journey-combined__screen.journey-counter-panel__screen {
+  min-height: 0;
+  padding: clamp(0.6rem, 1.6vh, 1.25rem) clamp(0.7rem, 1.4vw, 1.1rem);
+}
+
+.journey-combined__screen-copy {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  width: 100%;
+}
+
+.journey-combined__screen-title {
+  margin: 0;
+  color: var(--brand-primary);
+  font-size: clamp(10px, 1.1vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.journey-combined__message.journey-counter-panel__message {
+  flex: 0 0 auto;
+  font-size: clamp(13px, 1.55vw, 19px);
+}
+
+.journey-combined__controls.journey-counter-panel__controls {
+  --journey-counter-nav-size: clamp(40px, 6vh, 52px);
+}
+
+.journey-combined__controls:not(:has(.infotainment-headunit__nav-btn--chevron)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.journey-combined__ctas {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(6px, 0.8vw, 10px);
+  min-width: 0;
+}
+
+.journey-combined__cta.journey-counter-panel__cta {
+  font-size: clamp(12px, 1.35vw, 17px);
+  padding-inline: 0.5rem;
+}
+
+.journey-combined__cta--secondary.journey-counter-panel__cta {
+  color: var(--brand-primary);
+  text-shadow: none;
+  background: rgba(var(--brand-primary-rgb), 0.08);
+  box-shadow:
+    inset 0 0 0 2px rgba(var(--brand-primary-rgb), 0.85),
+    0 0 14px rgba(var(--brand-primary-rgb), 0.18);
+}
+
+.journey-combined__cta--secondary.journey-counter-panel__cta:hover {
+  background: rgba(var(--brand-primary-rgb), 0.16);
+}
+
+@container (max-width: 360px) {
+  .journey-combined__ctas {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+  }
+
+  .journey-combined__cta.journey-counter-panel__cta {
+    min-height: 34px;
+    font-size: 12px;
+  }
+}
+
+/* ── Profile-page embed (section=journey) ───────────────────────────────────── */
+html .driving-view-root--section-only-journey.driving-view-root--journey-combined {
+  --landing-dashboard-height: 440px;
+  --journey-counter-dashboard-height: 440px;
+  height: 100%;
+  max-height: none;
+}
+
+html.is-embedded:has(.driving-view-root--journey-combined.driving-view-root--section-only-journey),
+html.is-embedded:has(.driving-view-root--journey-combined.driving-view-root--section-only-journey) body,
+html.is-embedded:has(.driving-view-root--journey-combined.driving-view-root--section-only-journey) #root {
+  height: 100%;
+  max-height: none;
+}
+
+html .driving-view-root--section-only-journey.driving-view-root--journey-combined .dashboard-panel--journey-counter,
+html .driving-view-root--section-only-journey.driving-view-root--journey-combined .dashboard-panel--journey-scene {
+  max-height: none;
+}
+
+.journey-layout--combined-embed .journey-combined {
+  padding-block: 2px 4px;
+}
+
+/* ── Narrow screens: tiles over head unit ───────────────────────────────────── */
+@media (max-width: 640px) {
+  .journey-combined {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-combined__tile {
+    transition: none;
+  }
+
+  .journey-combined__tile--active {
+    transform: none;
+  }
+}

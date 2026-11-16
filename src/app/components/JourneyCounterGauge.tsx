@@ -14,10 +14,14 @@ export const JOURNEY_GAUGE_LABEL_FONT = 'clamp(11px, 1.6vw, 14px)';
 export const DIAGNOSTICS_GAUGE_VALUE_FONT = 'clamp(14px, 2.4vw, 24px)';
 export const DIAGNOSTICS_GAUGE_LABEL_FONT = 'clamp(8px, 1.4vw, 12px)';
 
-/** Bottom arc — 0 left, 100 right (standard dashboard speedometer sweep). */
+/** Semicircle arc — 0 left, max right (journey counter slides). */
 const SPEEDO_MIN_ANGLE = 180;
 const SPEEDO_MAX_ANGLE = 360;
 const SPEEDO_SWEEP = SPEEDO_MAX_ANGLE - SPEEDO_MIN_ANGLE;
+/** Full-circle car cluster — ~7:30 to ~4:30 clockwise through the top (270°). */
+const SPEEDO_FULL_MIN_ANGLE = 135;
+const SPEEDO_FULL_MAX_ANGLE = 405;
+const SPEEDO_FULL_SWEEP = SPEEDO_FULL_MAX_ANGLE - SPEEDO_FULL_MIN_ANGLE;
 
 /** Bottom semicircle — empty (E) left to full (F) right, 180° sweep. */
 const FUEL_MIN_ANGLE = 180;
@@ -42,19 +46,24 @@ function getGaugeWarningCenterPercent(
   return `${(centerY / parseViewBoxHeight(viewBox)) * 100}%`;
 }
 
-function speedoValueToAngle(value: number) {
-  const clamped = Math.max(0, Math.min(100, value));
-  return SPEEDO_MIN_ANGLE + (clamped / 100) * SPEEDO_SWEEP;
+function speedoValueToAngle(value: number, maxValue = 100, fullCircle = false) {
+  const max = Math.max(1, maxValue);
+  const clamped = Math.max(0, Math.min(max, value));
+  const minAngle = fullCircle ? SPEEDO_FULL_MIN_ANGLE : SPEEDO_MIN_ANGLE;
+  const sweep = fullCircle ? SPEEDO_FULL_SWEEP : SPEEDO_SWEEP;
+  return minAngle + (clamped / max) * sweep;
 }
 
-/** Needle SVG points up (−90°); rotate to sit on the bottom arc angle. */
+/** Needle SVG points up (−90°); rotate to sit on the arc angle. */
 function speedoNeedleRotation(angle: number) {
   return angle + 90;
 }
 
-function speedoLabelRotation(value: number, angle: number) {
-  if (value === 0) return 90;
-  if (value === 100) return -90;
+function speedoLabelRotation(value: number, angle: number, maxValue = 100, fullCircle = false) {
+  if (!fullCircle) {
+    if (value === 0) return 90;
+    if (value === maxValue) return -90;
+  }
   return angle + 90;
 }
 
@@ -367,6 +376,17 @@ type JourneyCounterGaugeProps = {
   hideStatBelow?: boolean;
   /** Wrap the below-dial stat readout (e.g. mobile chevrons). */
   renderStatBelow?: (stat: ReactNode) => ReactNode;
+  /**
+   * Speedometer scale maximum (default 100). Needle, ticks, and numerals map to this
+   * range; the orange zone still begins at 80.
+   */
+  maxValue?: number;
+  /** Override the below-dial value (e.g. tenure years under a contacts speedometer). */
+  belowValue?: string | number;
+  /** Override the below-dial label when `belowValue` is set. */
+  belowLabel?: string;
+  /** Full-circle car-cluster dial (270° sweep) instead of the journey semicircle. */
+  fullCircle?: boolean;
 };
 
 export function JourneyCounterGauge({
@@ -388,6 +408,10 @@ export function JourneyCounterGauge({
   shellMaxWidth,
   hideStatBelow = false,
   renderStatBelow,
+  maxValue = 100,
+  belowValue,
+  belowLabel,
+  fullCircle = false,
 }: JourneyCounterGaugeProps) {
   const uid = useId().replace(/:/g, '');
   const [progress, setProgress] = useState(0);
@@ -396,6 +420,7 @@ export function JourneyCounterGauge({
   const onCountCompleteRef = useRef(onCountComplete);
   onCountCompleteRef.current = onCountComplete;
 
+  const speedoMax = Math.max(1, maxValue);
   const fillPercent = Math.min(Math.max(target, 0), 100);
   const batterySegmentCount = 4;
   const needleTarget =
@@ -403,14 +428,23 @@ export function JourneyCounterGauge({
       ? fillPercent
       : variant === 'battery'
         ? Math.min(Math.max(target, 0), batterySegmentCount)
-        : Math.min(Math.max(target, 0), 100);
+        : Math.min(Math.max(target, 0), speedoMax);
   const gaugeValue = needleTarget * progress;
   const countValue = Math.round(Math.max(target, 0) * Math.min(progress, 1));
   const displayValue = target >= 1000 ? countValue.toLocaleString() : String(countValue);
-  const needleAngle = speedoValueToAngle(gaugeValue);
+  const belowDisplayValue =
+    belowValue == null
+      ? displayValue
+      : typeof belowValue === 'number'
+        ? String(Math.round(belowValue * Math.min(progress, 1)))
+        : String(belowValue);
+  const belowDisplayLabel = belowLabel ?? label;
+  const needleAngle = speedoValueToAngle(gaugeValue, speedoMax, fullCircle);
   const fuelFillAngle = fuelPercentToAngle(gaugeValue);
+  const speedoStartAngle = fullCircle ? SPEEDO_FULL_MIN_ANGLE : SPEEDO_MIN_ANGLE;
+  const speedoEndAngle = fullCircle ? SPEEDO_FULL_MAX_ANGLE : SPEEDO_MAX_ANGLE;
 
-  const layout = getGaugeLayout(wideSemicircle);
+  const layout = getGaugeLayout(wideSemicircle && !fullCircle);
   const {
     vb,
     cx,
@@ -430,7 +464,9 @@ export function JourneyCounterGauge({
     housingClipD,
   } = layout;
 
-  const useSemicircleHousing = wide || counterDialBox;
+  const useSemicircleHousing = !fullCircle && (wide || counterDialBox);
+  const fullCircleClipD = `M ${cx - outerR - 4} ${cy} A ${outerR + 4} ${outerR + 4} 0 1 1 ${cx + outerR + 4} ${cy} A ${outerR + 4} ${outerR + 4} 0 1 1 ${cx - outerR - 4} ${cy} Z`;
+  const activeHousingClipD = fullCircle ? fullCircleClipD : housingClipD;
 
   const resolvedValueFontSize =
     valueFontSize ??
@@ -446,7 +482,14 @@ export function JourneyCounterGauge({
   const titleCaseLabel = (text: string) =>
     text.replace(/\b\w/g, (char) => char.toUpperCase());
 
-  const gaugeArcD = buildGaugeArcD(cx, cy, trackR, SPEEDO_MIN_ANGLE, SPEEDO_MAX_ANGLE, 0);
+  const gaugeArcD = buildGaugeArcD(
+    cx,
+    cy,
+    trackR,
+    speedoStartAngle,
+    speedoEndAngle,
+    fullCircle ? 1 : 0,
+  );
   const semicircleBezelD = buildSemicircleWedgeD(cx, cy, outerR);
   const semicircleFaceD = buildSemicircleWedgeD(cx, cy, faceR);
   const semicircleBezelBaseD = buildSemicircleChordD(cx, cy, outerR);
@@ -508,6 +551,7 @@ export function JourneyCounterGauge({
       : variant === 'battery'
         ? 'journey-battery-gauge'
         : 'journey-speedometer-gauge',
+    fullCircle ? 'journey-speedometer-gauge--full-circle' : '',
     variant === 'battery' && batteryWarningActive ? 'journey-battery-gauge--warning-active' : '',
     variant === 'fuel' && fuelWarningActive ? 'journey-fuel-gauge--warning-active' : '',
     className,
@@ -517,7 +561,7 @@ export function JourneyCounterGauge({
 
   const shellStyle = {
     width: '100%',
-    maxWidth: shellMaxWidth ?? (wideSemicircle ? JOURNEY_GAUGE_WIDE_SIZE : circleSize),
+    maxWidth: shellMaxWidth ?? (wideSemicircle && !fullCircle ? JOURNEY_GAUGE_WIDE_SIZE : circleSize),
     height: 'fit-content' as const,
     flexShrink: 0,
     margin: 0,
@@ -536,7 +580,7 @@ export function JourneyCounterGauge({
               : { fontSize: resolvedValueFontSize }
           }
         >
-          {displayValue}
+          {belowDisplayValue}
         </span>
         <span
           className="journey-speedometer-gauge__stat-label"
@@ -546,7 +590,7 @@ export function JourneyCounterGauge({
               : { fontSize: labelFontSize ?? resolvedLabelFontSize }
           }
         >
-          {titleCaseLabel(label)}
+          {titleCaseLabel(belowDisplayLabel)}
         </span>
       </p>
     );
@@ -910,7 +954,7 @@ export function JourneyCounterGauge({
       >
         <defs>
           <clipPath id={`${uid}-speedo-housing`}>
-            <path d={housingClipD} />
+            <path d={activeHousingClipD} />
           </clipPath>
           <linearGradient id={`${uid}-bezel`} x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#4a4a4a" />
@@ -936,7 +980,12 @@ export function JourneyCounterGauge({
               <stop offset="100%" stopColor="#080808" />
             </linearGradient>
           ) : null}
-          <radialGradient id={`${uid}-face`} cx="50%" cy="88%" r="65%">
+          <radialGradient
+            id={`${uid}-face`}
+            cx="50%"
+            cy={fullCircle ? '50%' : '88%'}
+            r="65%"
+          >
             <stop offset="0%" stopColor="#1c1c1c" />
             <stop offset="55%" stopColor="#101010" />
             <stop offset="100%" stopColor="#060606" />
@@ -989,9 +1038,19 @@ export function JourneyCounterGauge({
             </>
           )}
 
-          {/* High-range zone tint */}
+          {/* High-range zone tint — orange band from 80 through the scale max */}
           <path
-            d={buildGaugeArcD(cx, cy, trackR + 1, speedoValueToAngle(80), SPEEDO_MAX_ANGLE)}
+            d={buildGaugeArcD(
+              cx,
+              cy,
+              trackR + 1,
+              speedoValueToAngle(Math.min(80, speedoMax), speedoMax, fullCircle),
+              speedoEndAngle,
+              gaugeArcLargeFlag(
+                speedoValueToAngle(Math.min(80, speedoMax), speedoMax, fullCircle),
+                speedoEndAngle,
+              ),
+            )}
             fill="none"
             stroke={`rgba(${BRAND_PRIMARY_RGB}, 0.12)`}
             strokeWidth={wide ? 20 : 16}
@@ -1006,7 +1065,14 @@ export function JourneyCounterGauge({
           {gaugeValue > 0.5 && (
             <motion.path
               key={`arc-${animationKey ?? target}`}
-              d={buildGaugeArcD(cx, cy, trackR, SPEEDO_MIN_ANGLE, needleAngle)}
+              d={buildGaugeArcD(
+                cx,
+                cy,
+                trackR,
+                speedoStartAngle,
+                needleAngle,
+                fullCircle && needleAngle - speedoStartAngle > 180 ? 1 : 0,
+              )}
               fill="none"
               stroke={BRAND_PRIMARY}
               strokeWidth={wide ? 10 : 8}
@@ -1019,10 +1085,11 @@ export function JourneyCounterGauge({
           )}
 
           {/* Tick marks */}
-          {Array.from({ length: 51 }, (_, i) => {
+          {Array.from({ length: Math.round(speedoMax / 2) + 1 }, (_, i) => {
             const value = i * 2;
-            const angle = speedoValueToAngle(value);
-            const isMajor = value % 10 === 0;
+            const angle = speedoValueToAngle(value, speedoMax, fullCircle);
+            const majorStep = fullCircle ? 10 : 20;
+            const isMajor = value % majorStep === 0;
             const innerR = isMajor ? tickMajorInnerR : tickMinorInnerR;
             const outer = polarToCartesian(cx, cy, tickOuterR, angle);
             const inner = polarToCartesian(cx, cy, innerR, angle);
@@ -1041,11 +1108,14 @@ export function JourneyCounterGauge({
             );
           })}
 
-          {/* Scale numerals — 0 & 100 upright toward bottom of dial */}
-          {[0, 20, 40, 60, 80, 100].map((value) => {
-            const angle = speedoValueToAngle(value);
+          {/* Scale numerals */}
+          {Array.from(
+            { length: Math.floor(speedoMax / (fullCircle ? 10 : 20)) + 1 },
+            (_, i) => i * (fullCircle ? 10 : 20),
+          ).map((value) => {
+            const angle = speedoValueToAngle(value, speedoMax, fullCircle);
             const pos = polarToCartesian(cx, cy, labelR, angle);
-            const rotate = speedoLabelRotation(value, angle);
+            const rotate = speedoLabelRotation(value, angle, speedoMax, fullCircle);
             return (
               <text
                 key={value}
@@ -1054,7 +1124,7 @@ export function JourneyCounterGauge({
                 textAnchor="middle"
                 dominantBaseline="middle"
                 fill={value >= 80 ? '#e85d04' : '#888'}
-                fontSize={scaleNumeralSize}
+                fontSize={fullCircle ? scaleNumeralSize + 1 : scaleNumeralSize}
                 fontWeight="600"
                 fontFamily="system-ui, sans-serif"
                 transform={`rotate(${rotate}, ${pos.x}, ${pos.y})`}

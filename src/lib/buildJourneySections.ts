@@ -3,28 +3,97 @@ import { resolveCommunityLogos } from '@/lib/communityLogos';
 import { EXTERNAL_CTA_LINKS } from '@/lib/externalCtaLinks';
 import { getAttendanceAsideMessage, getWebinarMessageBody } from '@/lib/contentVariants';
 import { resolveMembershipTenureDisplay } from '@/lib/membershipTenure';
+import type { JourneyLayout } from '@/lib/embedConfig';
+
+type JourneyCta = { label: string; href: string };
+
+export type JourneyCounterSection = {
+  type: 'counter';
+  subtitle: string;
+  target: number;
+  label: string;
+  labelLines?: string[];
+  gaugeVariant?: 'speedometer' | 'fuel' | 'battery' | 'community-logo';
+  communities?: string[];
+  footerMessage?: string;
+  footerButton?: JourneyCta;
+};
+
+export type JourneyCombinedItem = Omit<JourneyCounterSection, 'type'> & {
+  id: 'tenure' | 'contacts' | 'community' | 'committee';
+};
+
+/** All four journey counters on one slide (`?journeyLayout=combined`). */
+export type JourneyCombinedSection = {
+  type: 'combined';
+  subtitle: string;
+  defaultMessage: string;
+  primaryButton: JourneyCta;
+  items: JourneyCombinedItem[];
+};
 
 export type JourneySection =
-  | {
-      type: 'counter';
-      subtitle: string;
-      target: number;
-      label: string;
-      labelLines?: string[];
-      gaugeVariant?: 'speedometer' | 'fuel' | 'battery' | 'community-logo';
-      communities?: string[];
-      footerMessage?: string;
-      footerButton?: { label: string; href: string };
-    }
+  | JourneyCounterSection
+  | JourneyCombinedSection
   | {
       type: 'nav';
       navMessage: string;
-      navButton?: { label: string; href: string };
+      navButton?: JourneyCta;
       webinarsMessage: string;
-      webinarsButton: { label: string; href: string };
+      webinarsButton: JourneyCta;
+      /** Events, webinars, and AAPEX on one map screen instead of the phased sequence. */
+      unified?: boolean;
     };
 
-export function buildJourneySections(report: WrappedReport): JourneySection[] {
+const COMBINED_ITEM_IDS: JourneyCombinedItem['id'][] = [
+  'tenure',
+  'contacts',
+  'community',
+  'committee',
+];
+
+/** The combined slide already has a general "invite users" CTA, so contacts gets a different follow-up. */
+const COMBINED_SECONDARY_CTAS: Partial<Record<JourneyCombinedItem['id'], JourneyCta>> = {
+  tenure: { label: 'explore member benefits', href: EXTERNAL_CTA_LINKS.exploreMembershipBenefits },
+  contacts: { label: 'explore academy courses', href: EXTERNAL_CTA_LINKS.exploreAcademyCourses },
+};
+
+export function buildJourneySections(
+  report: WrappedReport,
+  layout: JourneyLayout = 'classic',
+): JourneySection[] {
+  const sections = buildClassicJourneySections(report);
+  if (layout !== 'combined') return sections;
+
+  const counters = sections.filter(
+    (section): section is JourneyCounterSection => section.type === 'counter',
+  );
+  const rest = sections.filter((section) => section.type !== 'counter');
+
+  return [
+    {
+      type: 'combined',
+      subtitle: 'Your Journey',
+      defaultMessage:
+        "Here's your team's journey at a glance. Hover or tap a gauge to see what it means and where to go next.",
+      primaryButton: {
+        label: 'invite users',
+        href: EXTERNAL_CTA_LINKS.signUpTeamMembers,
+      },
+      items: counters.map(({ type: _type, ...counter }, idx) => {
+        const id = COMBINED_ITEM_IDS[idx];
+        return {
+          ...counter,
+          id,
+          footerButton: COMBINED_SECONDARY_CTAS[id] ?? counter.footerButton,
+        };
+      }),
+    },
+    ...rest.map((section) => (section.type === 'nav' ? { ...section, unified: true } : section)),
+  ];
+}
+
+function buildClassicJourneySections(report: WrappedReport): JourneySection[] {
   const { journey } = report;
   const tenure = resolveMembershipTenureDisplay(journey);
   const tenureYears = tenure.unit === 'years' ? tenure.value : 0;

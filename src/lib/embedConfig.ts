@@ -1,6 +1,12 @@
 /** Resolve company record number from embed URL or my.autocare.org page path. */
 export type EmbedSection = 'journey' | 'hood' | 'tires' | 'diagnostics';
 
+/** `classic` = four click-through journey counters; `combined` = all four on one slide (mockup). */
+export type JourneyLayout = 'classic' | 'combined';
+
+/** Standalone preview surfaces (profile mockup embeds). */
+export type EmbedPreview = 'engagementDashboard' | null;
+
 export type EmbedConfig = {
   isEmbedded: boolean;
   /** First candidate record number, kept for backwards compatibility. */
@@ -23,6 +29,10 @@ export type EmbedConfig = {
   section: EmbedSection | null;
   /** True when a valid `?section=` value is present. */
   sectionOnly: boolean;
+  /** Journey counter layout from `?journeyLayout=`; defaults to `classic`. */
+  journeyLayout: JourneyLayout;
+  /** Optional chrome-free preview for mockups (`?preview=`). */
+  preview: EmbedPreview;
 };
 
 function readSearchParams(): URLSearchParams {
@@ -93,6 +103,11 @@ export function getEmbedConfig(): EmbedConfig {
   const impersonatingFlag = params.get('impersonating');
   const isImpersonating = impersonatingFlag === '1' || impersonatingFlag === 'true';
   const section = normalizeEmbedSection(params.get('section'));
+  const journeyLayout: JourneyLayout =
+    params.get('journeyLayout')?.trim().toLowerCase() === 'combined' ? 'combined' : 'classic';
+  const previewRaw = params.get('preview')?.trim().toLowerCase();
+  const preview: EmbedPreview =
+    previewRaw === 'engagementdashboard' ? 'engagementDashboard' : null;
 
   return {
     isEmbedded,
@@ -101,6 +116,8 @@ export function getEmbedConfig(): EmbedConfig {
     isImpersonating,
     section,
     sectionOnly: section !== null,
+    journeyLayout,
+    preview,
   };
 }
 

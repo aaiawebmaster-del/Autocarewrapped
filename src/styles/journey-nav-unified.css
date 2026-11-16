@@ -1,0 +1,295 @@
+/* Unified GPS map (`?journeyLayout=combined`): webinar + events bars and the AAPEX label on one screen. */
+
+.journey-nav-ui--unified {
+  justify-content: space-between;
+}
+
+.journey-nav-unified__item {
+  position: relative;
+}
+
+.journey-nav-unified__hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: clamp(10px, 1.4vw, 14px);
+  background: transparent;
+  cursor: pointer;
+}
+
+.journey-nav-unified__hit:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 2px;
+}
+
+/* Item-specific CTAs stay clickable above the toggle target. */
+.journey-nav-unified__item a {
+  position: relative;
+  z-index: 2;
+}
+
+.journey-nav-unified__item :is(.gps-nav-direction, .journey-nav-attendance-bar__screen) {
+  transition:
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+.journey-nav-unified__item:has(> .journey-nav-unified__hit:hover)
+  :is(.gps-nav-direction, .journey-nav-attendance-bar__screen) {
+  filter: brightness(1.08);
+}
+
+.journey-nav-unified__item--events .journey-nav-attendance-bar__screen {
+  box-shadow:
+    0 -4px 16px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(0, 191, 255, 0);
+}
+
+.journey-nav-unified__item--events.journey-nav-unified__item--selected .journey-nav-attendance-bar__screen {
+  box-shadow:
+    0 -4px 16px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(0, 191, 255, 0.55);
+}
+
+.journey-nav-ui.journey-nav-ui--unified .journey-nav-popup-row.journey-nav-popup-row--route-aligned {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: clamp(8px, 1.2vh, 10px) 10px 0;
+}
+
+.journey-nav-ui--unified .journey-nav-popup-overlay {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0;
+}
+
+/* ── Slim bars: all three items share one map screen ──────────────────────── */
+.journey-nav-ui--unified .gps-nav-direction__instruction {
+  align-items: center;
+  gap: clamp(10px, 1.2vw, 12px);
+  padding: clamp(6px, 1vh, 8px) clamp(10px, 1.4vw, 12px);
+}
+
+.journey-nav-ui--unified .gps-nav-direction--webinar .gps-nav-direction__icon {
+  width: clamp(44px, 4.4vw, 52px);
+  min-width: clamp(44px, 4.4vw, 52px);
+  min-height: clamp(42px, 5vh, 48px);
+  padding: 4px;
+  gap: 2px;
+}
+
+.journey-nav-ui--unified .gps-nav-direction__hours-value {
+  font-size: clamp(20px, 2.4vw, 26px);
+}
+
+.journey-nav-ui--unified .gps-nav-direction__hours-label {
+  font-size: 8px;
+}
+
+.journey-nav-ui--unified .gps-nav-direction--webinar .gps-nav-direction__label {
+  font-size: clamp(15px, 1.7vw, 20px);
+}
+
+.journey-nav-ui--unified .gps-nav-direction__message {
+  font-size: clamp(13px, 1.4vw, 15px);
+  line-height: 1.4;
+}
+
+.journey-nav-ui--unified .journey-nav-attendance-bar {
+  --attendance-copy-font-size: clamp(13px, 1.4vw, 15px);
+  --attendance-copy-lines: 1;
+  margin-top: 0;
+}
+
+.journey-nav-ui--unified .journey-nav-attendance-bar__screen {
+  padding: clamp(8px, 1.2vh, 10px) clamp(12px, 1.6vw, 16px);
+}
+
+.journey-nav-ui--unified .journey-nav-attendance-bar__main {
+  --attendance-section-gap: clamp(4px, 0.8vh, 6px);
+  --attendance-nav-col-value: clamp(72px, 7vw, 88px);
+  row-gap: var(--attendance-section-gap);
+}
+
+.journey-nav-ui--unified .journey-nav-attendance-bar__value {
+  font-size: clamp(30px, 3vw, 38px);
+}
+
+.journey-nav-ui--unified .journey-nav-attendance-bar__eyebrow {
+  font-size: clamp(11px, 1.1vw, 13px);
+}
+
+.journey-nav-ui--unified .journey-nav-attendance-bar__route-slot .journey-nav-attendance-bar__route {
+  --attendance-route-pin-lane: clamp(30px, 3.4vh, 36px);
+  --attendance-route-pin-size: clamp(28px, 3vw, 34px);
+}
+
+/* ── Center row: driver marker + "En route to AAPEX" ─────────────────────── */
+/* The marker sits between the two bars so expanding either one never covers it. */
+.journey-nav-unified__center {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(clamp(35px, 6.7vw, 48px) + 8px);
+  pointer-events: none;
+}
+
+.journey-nav-unified__here {
+  position: relative;
+}
+
+.journey-nav-unified__here .journey-nav-driver-marker {
+  position: static;
+  display: block;
+}
+
+.journey-nav-aapex-label {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + var(--journey-nav-driver-marker-x-offset, 7px) + 12px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px 7px 14px;
+  border: 1px solid rgba(0, 191, 255, 0.45);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(34, 40, 50, 0.94) 0%, rgba(14, 18, 24, 0.96) 100%);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.5),
+    0 0 12px rgba(0, 191, 255, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  color: #f5f7fa;
+  font-family: var(--font-body, 'Inter', sans-serif);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translateY(-50%);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.journey-nav-aapex-label::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -6px;
+  width: 10px;
+  height: 10px;
+  border-bottom: 1px solid rgba(0, 191, 255, 0.45);
+  border-left: 1px solid rgba(0, 191, 255, 0.45);
+  background: rgba(24, 29, 37, 0.96);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.journey-nav-aapex-label:is(:hover, :focus-visible) {
+  border-color: rgba(0, 191, 255, 0.85);
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.55),
+    0 0 18px rgba(0, 191, 255, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transform: translateY(-50%) translateX(2px);
+}
+
+.journey-nav-aapex-label:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 2px;
+}
+
+.journey-nav-aapex-label__copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.journey-nav-aapex-label__eyebrow {
+  color: rgba(0, 191, 255, 0.95);
+  font-size: clamp(9px, 1.1vw, 11px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.journey-nav-aapex-label__destination {
+  margin-top: 2px;
+  font-size: clamp(15px, 2vw, 19px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.journey-nav-aapex-label__chevron {
+  width: 8px;
+  height: 12px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ── Dismissible arrival dialog ────────────────────────────────────────────── */
+.journey-nav-arrival--dismissible {
+  padding-block: clamp(8px, 1.4vh, 16px);
+  pointer-events: auto;
+}
+
+.journey-nav-arrival--dismissible .journey-nav-arrival__card {
+  padding-block: clamp(14px, 2vh, 22px) clamp(12px, 1.8vh, 18px);
+  overflow-y: auto;
+}
+
+.journey-nav-arrival--dismissible .journey-nav-arrival__icon {
+  margin-bottom: clamp(6px, 1vh, 10px);
+}
+
+.journey-nav-arrival--dismissible .journey-nav-arrival__actions {
+  margin-top: clamp(10px, 1.6vh, 18px);
+}
+
+.journey-nav-arrival__scrim {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(4, 8, 14, 0.55);
+  cursor: default;
+}
+
+.journey-nav-arrival__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(245, 247, 250, 0.8);
+  cursor: pointer;
+}
+
+.journey-nav-arrival__close:is(:hover, :focus-visible) {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.journey-nav-arrival__close svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-nav-aapex-label,
+  .journey-nav-unified__item :is(.gps-nav-direction, .journey-nav-attendance-bar__screen) {
+    transition: none;
+  }
+}

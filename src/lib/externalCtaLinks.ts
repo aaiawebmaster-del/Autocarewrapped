@@ -2,6 +2,8 @@
 export const EXTERNAL_CTA_LINKS = {
   signUpTeamMembers:
     'https://www.autocare.org/membership/onboarding?utm_medium=engagementreport&utm_source=autocare&utm_campaign=membership',
+  exploreMembershipBenefits:
+    'https://www.autocare.org/membership?utm_medium=engagementreport&utm_source=autocare&utm_campaign=membership',
   exploreAllCommunities:
     'https://www.autocare.org/communities?utm_medium=engagementreport&utm_source=autocare&utm_campaign=communities',
   exploreAllCommittees:

@@ -29,6 +29,8 @@ function readEmbed() {
         isImpersonating: false,
         section: null as ReturnType<typeof getEmbedConfig>['section'],
         sectionOnly: false,
+        journeyLayout: 'classic' as const,
+        preview: null as ReturnType<typeof getEmbedConfig>['preview'],
       };
 }
 

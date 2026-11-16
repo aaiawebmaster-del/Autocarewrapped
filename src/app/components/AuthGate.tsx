@@ -1,6 +1,9 @@
+import { useEffect } from 'react';
 import { DrivingView } from '@/app/components/DrivingView';
+import { ProfileEngagementDashboard } from '@/app/components/ProfileEngagementDashboard';
 import { AnalyticsTracker } from '@/app/components/AnalyticsTracker';
 import { appConfig, buildSsoLoginRedirect } from '@/lib/config';
+import { getEmbedConfig } from '@/lib/embedConfig';
 import {
   redirectToSsoLogin,
   useWrappedReport,
@@ -35,8 +38,16 @@ function LoginPrompt({
 
 function AuthGateInner() {
   const { status, report, errorMessage, retry } = useWrappedReport();
+  const preview = getEmbedConfig().preview;
   const hasCompanyRecord =
     appConfig.embedRecordNumbers.length > 0 || Boolean(appConfig.embedRecordNumber);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const active = preview === 'engagementDashboard';
+    root.classList.toggle('is-preview-engagement-dashboard', active);
+    return () => root.classList.remove('is-preview-engagement-dashboard');
+  }, [preview]);
 
   if (status === 'loading') {
     return (
@@ -92,6 +103,14 @@ function AuthGateInner() {
   }
 
   if (!report) return null;
+
+  if (preview === 'engagementDashboard') {
+    return (
+      <div className="driving-view-root driving-view-root--preview-engagement">
+        <ProfileEngagementDashboard report={report} />
+      </div>
+    );
+  }
 
   return <DrivingView report={report} embedded={appConfig.embedMode} />;
 }

@@ -1,0 +1,840 @@
+/*
+ * Modernized My Auto Care Profile layout (local design mockup only).
+ * Layered on top of the live Impexium + AutoCareMain styles, so selectors are scoped to the
+ * profile page body class and a few `!important`s answer the site's own `!important`s.
+ */
+
+/* ── Page canvas ────────────────────────────────────────────────────────────── */
+/* The login-status row (bell, cart, name) overflows below the black header; give that strip the page canvas. */
+body.cms-page-my-autocare-profile,
+.cms-page-my-autocare-profile .site-template-header {
+  background: var(--acw-page-bg) !important;
+}
+
+.cms-page-my-autocare-profile .page-content {
+  padding-top: 0 !important;
+  background: var(--acw-page-bg) !important;
+}
+
+.cms-page-my-autocare-profile #main_updContent {
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: 8px 24px 48px;
+  font-size: 15px;
+}
+
+.cms-page-my-autocare-profile .list-results {
+  display: none;
+}
+
+/* Hide header notifications / tasks / username strip for this mockup pass. */
+.cms-page-my-autocare-profile .login-status {
+  display: none !important;
+}
+
+/* ── Slim slanted header (footer-tagline shape) ──────────────────────────────── */
+.cms-page-my-autocare-profile .header-nav,
+.cms-page-my-autocare-profile .page-header__toggle {
+  display: none !important;
+}
+
+.cms-page-my-autocare-profile .site-template-header {
+  background: #030c11 !important;
+}
+
+.cms-page-my-autocare-profile .page-header {
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #030c11 !important;
+  border: 0 !important;
+}
+
+.cms-page-my-autocare-profile .page-header .page-bounds {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* Grey Business Solutions / utility strip above the slim orange bar.
+   Specs from live site inspect: #4D5362, ~50px, 18px Open Sans. */
+.cms-page-my-autocare-profile .page-header__content {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  order: -1;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px 18px;
+  width: 100%;
+  min-height: 50px;
+  margin: 0;
+  padding: 0 24px;
+  background: #4d5362 !important;
+  border: 0;
+  float: none !important;
+  position: relative !important;
+  inset: auto !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  font-family: 'Open Sans', Helvetica, Arial, sans-serif;
+}
+
+.cms-page-my-autocare-profile .page-header__content .header-utility,
+.cms-page-my-autocare-profile .page-header__content .header-utility__secondary,
+.cms-page-my-autocare-profile .page-header__content .header-user {
+  display: flex !important;
+  flex-direction: row !important;
+  flex: 0 0 auto;
+  float: none !important;
+  align-items: center !important;
+  gap: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  left: auto !important;
+  width: auto !important;
+  max-width: none !important;
+  background: transparent !important;
+}
+
+.cms-page-my-autocare-profile .page-header__content .header-utility__secondary {
+  margin-right: auto !important;
+  gap: 10px;
+}
+
+.cms-page-my-autocare-profile .page-header__content .header-utility__secondary::before {
+  content: 'Business Solutions:';
+  flex: 0 0 auto;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cms-page-my-autocare-profile .page-header__content .header-utility:not(.header-utility__secondary) {
+  margin-left: auto !important;
+}
+
+.cms-page-my-autocare-profile .page-header__content .header-utility__list,
+.cms-page-my-autocare-profile .page-header__content .header-list {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cms-page-my-autocare-profile .page-header__content .header-utility__item,
+.cms-page-my-autocare-profile .page-header__content .header-list__item {
+  float: none !important;
+  margin: 0;
+  padding: 0;
+}
+
+/* Pipe dividers between Business Solutions links. */
+.cms-page-my-autocare-profile .page-header__content .header-utility__secondary .header-utility__item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.cms-page-my-autocare-profile .page-header__content .header-utility__secondary .header-utility__item:not(:last-child)::after {
+  content: '|';
+  display: inline-block;
+  margin: 0 12px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.cms-page-my-autocare-profile .page-header__content .header-utility:not(.header-utility__secondary) .header-utility__item + .header-utility__item {
+  margin-left: 20px;
+}
+
+.cms-page-my-autocare-profile .page-header__content a {
+  color: #fff !important;
+  font-family: 'Open Sans', Helvetica, Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+.cms-page-my-autocare-profile .page-header__content a:is(:hover, :focus-visible) {
+  color: #f3901d !important;
+}
+
+/* Keep the grey bar focused on Business Solutions + primary utility links. */
+.cms-page-my-autocare-profile .page-header__content .translate,
+.cms-page-my-autocare-profile .page-header__content .aca-header-social {
+  display: none !important;
+}
+
+.cms-page-my-autocare-profile .page-header__content .header-user {
+  margin-left: 14px !important;
+}
+
+.cms-page-my-autocare-profile .page-header__content .header-user > div {
+  display: flex;
+  align-items: center;
+}
+
+/* Mockup is signed in — only show one profile icon. */
+.cms-page-my-autocare-profile .page-header__content .header-user [data-sf-role='sf-logged-out-view'] {
+  display: none !important;
+}
+
+.cms-page-my-autocare-profile .page-header__content .header-user__welcome {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f3901d;
+}
+
+.cms-page-my-autocare-profile .page-header__content .header-user__welcome em,
+.cms-page-my-autocare-profile .page-header__content .header-user__welcome .fas {
+  color: #fff !important;
+  font-size: 18px !important;
+  line-height: 1;
+}
+
+.cms-page-my-autocare-profile .header-logo {
+  float: none !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.cms-page-my-autocare-profile .page-header,
+.cms-page-my-autocare-profile .page-header .page-bounds,
+.cms-page-my-autocare-profile .site-template-header {
+  overflow: visible !important;
+}
+
+.cms-page-my-autocare-profile .acw-slim-header {
+  --acw-slim-orange: #f3901d;
+  --acw-slim-slant: 36px;
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 20px;
+  min-height: 48px;
+  margin: 0;
+  padding: 6px calc(28px + var(--acw-slim-slant)) 6px 28px;
+  background: var(--acw-slim-orange);
+  /*
+   * Same cut as the footer tagline bar: flush start, diagonal end
+   * (~24°), so the bar is not full-width.
+   */
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--acw-slim-slant)) 100%, 0 100%);
+}
+
+.cms-page-my-autocare-profile .acw-slim-header .header-logo,
+.cms-page-my-autocare-profile .acw-slim-header .sfContentBlock {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+
+.cms-page-my-autocare-profile .acw-slim-header img {
+  display: block;
+  height: 32px;
+  width: auto;
+  padding: 0 !important;
+  filter: brightness(0) invert(1);
+}
+
+.cms-page-my-autocare-profile .acw-slim-header__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 7px 12px 7px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  background: rgba(29, 42, 58, 0.12);
+  color: #fff !important;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.cms-page-my-autocare-profile .acw-slim-header__cta:is(:hover, :focus-visible) {
+  background: rgba(29, 42, 58, 0.22);
+  border-color: #fff;
+  color: #fff !important;
+  text-decoration: none !important;
+}
+
+.cms-page-my-autocare-profile .acw-slim-header__cta i {
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* ── Page heading + tenure odometer ─────────────────────────────────────────── */
+.cms-page-my-autocare-profile .acw-page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin: 28px 0 18px;
+  flex-wrap: wrap;
+}
+
+.cms-page-my-autocare-profile #main_content_TopBanner .acw-page-heading .page-title {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  color: var(--acw-navy);
+  font-size: clamp(30px, 3vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+
+.cms-page-my-autocare-profile #main_content_TopBanner .acw-page-heading .page-title::before {
+  content: 'My Auto Care Profile' / '';
+  display: block;
+  margin-bottom: 8px;
+  color: var(--acw-orange-shade);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.cms-page-my-autocare-profile .acw-tenure-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.cms-page-my-autocare-profile .acw-tenure-bar__cta {
+  align-self: center;
+}
+
+/* ── Tabs (profile sections + recent activity) ──────────────────────────────── */
+.cms-page-my-autocare-profile .tabbable-custom > .nav-tabs {
+  display: flex !important;
+  flex-wrap: nowrap;
+  gap: 4px 26px;
+  overflow-x: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--acw-line);
+  background: transparent;
+  scrollbar-width: thin;
+}
+
+.cms-page-my-autocare-profile .tabbable-custom > .nav-tabs > li {
+  float: none;
+  flex: 0 0 auto;
+  margin: 0;
+  border-top: 0 !important;
+}
+
+/* The site maps icon-* to Font Awesome 5 at weight 400, which leaves solid-only glyphs blank. */
+.cms-page-my-autocare-profile :is(.nav-tabs, .profile-info, .profile-action-button, [id$='_gvActivities'], [id$='_tabRecent'] .navbar-header) [class*='icon-']::before {
+  font-weight: 900;
+}
+
+.cms-page-my-autocare-profile .tabbable-custom > .nav-tabs > li > a {
+  margin: 0;
+  padding: 12px 2px 11px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--acw-ink);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cms-page-my-autocare-profile .tabbable-custom > .nav-tabs > li:not(.active) > a:is(:hover, :focus-visible) {
+  border-bottom-color: var(--acw-line);
+  background: transparent;
+  color: var(--acw-navy);
+}
+
+.cms-page-my-autocare-profile .tabbable-custom > .nav-tabs > li.active > a {
+  border: 0;
+  border-bottom: 3px solid var(--acw-orange);
+  background: transparent;
+  color: var(--acw-navy);
+}
+
+.cms-page-my-autocare-profile .tabbable-custom > .nav-tabs > li > a i {
+  margin-right: 7px;
+  color: var(--acw-muted);
+}
+
+.cms-page-my-autocare-profile .tabbable-custom > .nav-tabs > li.active > a i {
+  color: var(--acw-orange);
+}
+
+.cms-page-my-autocare-profile .tabbable-custom > .tab-content {
+  padding: 24px 0 0;
+  border: 0;
+  background: transparent;
+}
+
+/* ── Overview grid ──────────────────────────────────────────────────────────── */
+.cms-page-my-autocare-profile .row.profile {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) minmax(300px, 360px);
+  grid-template-areas:
+    'avatar info side'
+    'activity activity side';
+  gap: 24px;
+  align-items: start;
+  margin: 0;
+}
+
+.cms-page-my-autocare-profile .row.profile::before,
+.cms-page-my-autocare-profile .row.profile::after,
+.cms-page-my-autocare-profile .row.profile .clearfix {
+  display: none;
+}
+
+.cms-page-my-autocare-profile .row.profile > .col-md-10 {
+  display: contents;
+}
+
+.cms-page-my-autocare-profile .row.profile :is(.col-md-2, .col-md-4, .col-md-12) {
+  float: none;
+  width: auto;
+  min-width: 0;
+  padding: 0;
+}
+
+.cms-page-my-autocare-profile .row.profile > .col-md-2 {
+  grid-area: avatar;
+  align-self: stretch;
+}
+
+.cms-page-my-autocare-profile .row.profile .profile-info {
+  grid-area: info;
+  align-self: stretch;
+}
+
+.cms-page-my-autocare-profile .row.profile .col-md-4:has(> [id$='_divPassOverviewContainer']) {
+  display: none;
+}
+
+.cms-page-my-autocare-profile .row.profile .col-md-4:has(> #acw-profile-completion) {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.cms-page-my-autocare-profile .row.profile [id$='_tabRecent'] {
+  grid-area: activity;
+}
+
+/* Shared card surface for the site's own blocks. */
+.cms-page-my-autocare-profile .row.profile > .col-md-2,
+.cms-page-my-autocare-profile .row.profile .profile-info,
+.cms-page-my-autocare-profile .row.profile [id$='_divMemberships'],
+.cms-page-my-autocare-profile .row.profile [id$='_tabRecent'] {
+  border: 1px solid var(--acw-line);
+  border-radius: var(--acw-radius) !important;
+  background: #fff;
+  box-shadow: var(--acw-shadow);
+}
+
+.cms-page-my-autocare-profile #acw-mockup-row .acw-portlet,
+.cms-page-my-autocare-profile #acw-profile-completion {
+  margin: 0;
+}
+
+/* ── Avatar card ────────────────────────────────────────────────────────────── */
+.cms-page-my-autocare-profile .row.profile > .col-md-2 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 20px;
+  text-align: center;
+}
+
+.cms-page-my-autocare-profile .profile-nav {
+  margin: 0;
+}
+
+.cms-page-my-autocare-profile .profile-nav li {
+  position: relative;
+}
+
+.cms-page-my-autocare-profile .profile-nav img {
+  width: 132px;
+  height: 132px;
+  border: 4px solid #fff;
+  border-radius: 50% !important;
+  background: var(--acw-soft);
+  box-shadow: 0 0 0 2px var(--acw-orange), 0 6px 18px rgba(29, 42, 58, 0.12);
+  object-fit: cover;
+}
+
+.cms-page-my-autocare-profile .profile-nav .profile-button {
+  display: none;
+}
+
+.cms-page-my-autocare-profile .profile-action-button.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--acw-line);
+  border-radius: 999px !important;
+  background: #fff;
+  color: var(--acw-navy);
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.cms-page-my-autocare-profile .profile-action-button.btn:is(:hover, :focus-visible) {
+  border-color: var(--acw-orange);
+  background: var(--acw-orange-tint);
+}
+
+.cms-page-my-autocare-profile .row.profile > .col-md-2 .auto-width {
+  border: 0;
+}
+
+.cms-page-my-autocare-profile [id$='_tableRecordInfo'] {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.cms-page-my-autocare-profile [id$='_tableRecordInfo'] th {
+  display: block;
+  width: auto;
+  padding: 0;
+  background: transparent !important;
+  color: var(--acw-muted);
+  font-weight: 400;
+  text-align: center;
+}
+
+.cms-page-my-autocare-profile [id$='_tableRecordInfo'] th strong {
+  color: var(--acw-muted) !important;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cms-page-my-autocare-profile [id$='_tableRecordInfo'] small {
+  font-size: 12px;
+}
+
+/* ── Profile details card ───────────────────────────────────────────────────── */
+.cms-page-my-autocare-profile .row.profile .profile-info {
+  padding: 24px 28px;
+  color: var(--acw-ink);
+  font-size: 15px;
+}
+
+.cms-page-my-autocare-profile .profile-info h3 {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 3px 10px;
+  border-radius: 999px !important;
+  background: var(--acw-orange-tint);
+  color: var(--acw-orange-shade);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.cms-page-my-autocare-profile .profile-info > i.icon-building-o {
+  display: none;
+}
+
+.cms-page-my-autocare-profile [id$='_rptOrg_ctl00_lblOrgs'] {
+  display: block;
+  margin-bottom: 14px;
+  color: var(--acw-navy);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cms-page-my-autocare-profile .profile-info p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--acw-line);
+  line-height: 1.5;
+}
+
+.cms-page-my-autocare-profile .profile-info p:is(:empty, [id$='_pCustomerNumber'], :has(> .lDirectoryStatus:empty)) {
+  display: none;
+}
+
+.cms-page-my-autocare-profile .profile-info p > i {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--acw-radius-sm) !important;
+  background: var(--acw-orange-tint);
+  color: var(--acw-orange-shade);
+  font-size: 13px;
+}
+
+.cms-page-my-autocare-profile .profile-info a:not(.profile-button) {
+  color: var(--acw-navy);
+}
+
+.cms-page-my-autocare-profile .profile-info a:not(.profile-button):is(:hover, :focus-visible) {
+  color: var(--acw-orange-shade);
+}
+
+.cms-page-my-autocare-profile .profile-info .profile-button {
+  margin-left: auto;
+  padding: 2px 10px;
+  border: 1px solid var(--acw-line);
+  border-radius: 999px !important;
+  background: #fff !important;
+  color: var(--acw-ink) !important;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cms-page-my-autocare-profile .profile-info .profile-button:is(:hover, :focus-visible) {
+  border-color: var(--acw-orange);
+  color: var(--acw-orange-shade) !important;
+}
+
+.cms-page-my-autocare-profile .lCurrentMembership {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px !important;
+  background: #e6f5ec;
+  color: var(--acw-green);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ── Sidebar: memberships ───────────────────────────────────────────────────── */
+.cms-page-my-autocare-profile [id$='_divMemberships'] {
+  margin: 0;
+  padding: 0 18px 16px;
+}
+
+.cms-page-my-autocare-profile [id$='_divMemberships'] .portlet-title {
+  margin: 0 -18px 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--acw-line);
+}
+
+.cms-page-my-autocare-profile [id$='_divMemberships'] .caption {
+  color: var(--acw-navy);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.cms-page-my-autocare-profile [id$='_divMemberships'] .acw-static {
+  margin: 0;
+  color: var(--acw-ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── Recent activity card ───────────────────────────────────────────────────── */
+.cms-page-my-autocare-profile .row.profile [id$='_tabRecent'] {
+  padding: 4px 22px 18px;
+}
+
+.cms-page-my-autocare-profile [id$='_tabRecent'] > .tab-content {
+  padding-top: 14px;
+}
+
+.cms-page-my-autocare-profile [id$='_gvActivities'] {
+  margin: 0;
+  border: 0;
+  font-size: 14px;
+}
+
+.cms-page-my-autocare-profile [id$='_gvActivities'] > tbody > tr {
+  background: transparent !important;
+}
+
+.cms-page-my-autocare-profile [id$='_gvActivities'] > tbody > tr > :is(td, th) {
+  padding: 12px 10px;
+  border: 0;
+  border-top: 1px solid var(--acw-line);
+  background: transparent;
+  vertical-align: middle;
+}
+
+.cms-page-my-autocare-profile [id$='_gvActivities'] > tbody > tr:not(.grid-pagination) > :is(td, th):last-child {
+  white-space: nowrap;
+}
+
+.cms-page-my-autocare-profile [id$='_gvActivities'] > tbody > tr > th {
+  border-top: 0;
+  color: var(--acw-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cms-page-my-autocare-profile [id$='_gvActivities'] > tbody > tr:not(.grid-pagination):has(> td):hover > td {
+  background: var(--acw-soft);
+}
+
+.cms-page-my-autocare-profile [id$='_gvActivities'] > tbody > tr.grid-pagination > td {
+  border-top: 0;
+  color: var(--acw-muted);
+  font-size: 12px;
+}
+
+.cms-page-my-autocare-profile [id$='_gvActivities'] .cont-col1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cms-page-my-autocare-profile [id$='_gvActivities'] .cont-col1 > span {
+  margin: 0;
+}
+
+.cms-page-my-autocare-profile [id$='_gvActivities'] .label {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--acw-radius-sm) !important;
+  background: var(--acw-orange-tint);
+  color: var(--acw-orange-shade);
+  font-size: 13px;
+}
+
+.cms-page-my-autocare-profile [id$='_gvActivities'] a {
+  color: var(--acw-orange-shade);
+  font-weight: 600;
+}
+
+.cms-page-my-autocare-profile [id$='_gvActivities'] .btn {
+  border: 1px solid var(--acw-line);
+  border-radius: var(--acw-radius-sm) !important;
+  background: #fff !important;
+  color: var(--acw-navy) !important;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cms-page-my-autocare-profile [id$='_gvActivities'] .btn:is(:hover, :focus-visible) {
+  border-color: var(--acw-orange);
+}
+
+/* ── Brand buttons inside the mockup cards ──────────────────────────────────── */
+.cms-page-my-autocare-profile .acw-portlet .btn:is(.green, .blue) {
+  border: 0;
+  border-radius: var(--acw-radius-sm) !important;
+  background: var(--acw-orange);
+  color: var(--acw-navy);
+  font-weight: 700;
+  text-shadow: none;
+}
+
+.cms-page-my-autocare-profile .acw-portlet .btn:is(.green, .blue):is(:hover, :focus-visible) {
+  background: var(--acw-orange-shade);
+  color: var(--acw-navy);
+}
+
+.cms-page-my-autocare-profile .acw-portlet .btn.default {
+  border: 1px solid var(--acw-line);
+  border-radius: var(--acw-radius-sm) !important;
+  background: #fff;
+  color: var(--acw-navy);
+  font-weight: 600;
+}
+
+.cms-page-my-autocare-profile .acw-portlet .btn.default:is(:hover, :focus-visible) {
+  border-color: var(--acw-orange);
+  background: var(--acw-orange-tint);
+}
+
+.cms-page-my-autocare-profile .acw-portlet .form-control {
+  border: 1px solid var(--acw-line);
+  border-radius: var(--acw-radius-sm) !important;
+  background: #fff;
+  color: var(--acw-navy);
+}
+
+.cms-page-my-autocare-profile .acw-portlet .form-control:focus {
+  border-color: var(--acw-orange);
+  box-shadow: 0 0 0 3px var(--acw-orange-tint);
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────────── */
+@media (max-width: 1199px) {
+  .cms-page-my-autocare-profile .row.profile {
+    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      'avatar info'
+      'side side'
+      'activity activity';
+  }
+}
+
+@media (max-width: 767px) {
+  .cms-page-my-autocare-profile #main_updContent {
+    padding-inline: 12px;
+  }
+
+  .cms-page-my-autocare-profile .row.profile {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'avatar'
+      'info'
+      'side'
+      'activity';
+    gap: 16px;
+  }
+}

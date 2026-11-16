@@ -47,8 +47,17 @@ import { DashboardPrndl } from './DashboardPrndl';
 import { DashboardWideDecor } from './DashboardWideDecor';
 import { EXTERNAL_CTA_LINKS } from '@/lib/externalCtaLinks';
 import { BRAND_PRIMARY } from '@/lib/brandColors';
-import { buildJourneySections, type JourneySection } from '@/lib/buildJourneySections';
-import { getAapex2026DetailMessage, getInitialTirePhase } from '@/lib/contentVariants';
+import {
+  buildJourneySections,
+  type JourneyCombinedItem,
+  type JourneyCombinedSection,
+  type JourneySection,
+} from '@/lib/buildJourneySections';
+import {
+  getAapex2026DetailMessage,
+  getInitialTirePhase,
+  getWebinarCopy,
+} from '@/lib/contentVariants';
 import { DRIVE_PAGE_URL, getEmbedConfig, type EmbedSection } from '@/lib/embedConfig';
 import {
   JOURNEY_CALCULATING_HOLD_MS,
@@ -65,7 +74,7 @@ import {
   scalePlaybackMs,
   scalePlaybackS,
 } from '@/lib/experienceAnimationTiming';
-import type { WrappedReport } from '@/types/wrappedReport';
+import type { EventsMetrics, WrappedReport } from '@/types/wrappedReport';
 import { LicensePlate } from './LicensePlate';
 
 const INTRO_WELCOME_GREETING = 'Welcome,';
@@ -426,6 +435,73 @@ function HeadunitDialButton({
   );
 }
 
+const INTRO_ROLL_PX_PER_S = 48;
+const INTRO_ROLL_WELCOME_HOLD_S = 1.2;
+
+/** All intro copy as one credits-style roll (`?journeyLayout=combined`); fires `onComplete` once it scrolls off. */
+function IntroCreditRoll({
+  welcomeName,
+  onComplete,
+}: {
+  welcomeName: string;
+  onComplete: () => void;
+}) {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const welcomeRef = useRef<HTMLDivElement>(null);
+  const y = useMotionValue(0);
+  const controlsRef = useRef<ReturnType<typeof animate> | null>(null);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
+  const reduceMotion = prefersReducedMotion();
+
+  useLayoutEffect(() => {
+    if (reduceMotion) return;
+    const viewport = viewportRef.current;
+    const content = contentRef.current;
+    const welcome = welcomeRef.current;
+    if (!viewport || !content || !welcome) return;
+    const startY = (viewport.clientHeight - welcome.offsetHeight) / 2;
+    const endY = -content.offsetHeight;
+    y.set(startY);
+    const controls = animate(y, endY, {
+      delay: INTRO_ROLL_WELCOME_HOLD_S,
+      duration: (startY - endY) / INTRO_ROLL_PX_PER_S,
+      ease: 'linear',
+      onComplete: () => {
+        controlsRef.current = null;
+        onCompleteRef.current();
+      },
+    });
+    controlsRef.current = controls;
+    return () => {
+      controlsRef.current = null;
+      controls.stop();
+    };
+  }, [reduceMotion, y]);
+
+  return (
+    <div
+      ref={viewportRef}
+      className={`intro-roll${reduceMotion ? ' intro-roll--static' : ''}`}
+      onPointerEnter={() => controlsRef.current?.pause()}
+      onPointerLeave={() => controlsRef.current?.play()}
+    >
+      <motion.div ref={contentRef} className="intro-roll__content" style={reduceMotion ? undefined : { y }}>
+        <div ref={welcomeRef} className="intro-slide__welcome">
+          <p className="intro-slide__text">{INTRO_WELCOME_GREETING}</p>
+          <p className="intro-slide__text intro-slide__text--company">{welcomeName}</p>
+        </div>
+        {FOLLOW_UP_SLIDE_TEXTS.map((text) => (
+          <p key={text} className="intro-slide__text">
+            {text}
+          </p>
+        ))}
+      </motion.div>
+    </div>
+  );
+}
+
 function InfotainmentHeadUnit({
   currentSlide,
   onBack,
@@ -442,6 +518,8 @@ function InfotainmentHeadUnit({
   memberDisplayName?: string;
 }) {
   const glowBack = currentSlide >= 1;
+  const introRoll = getEmbedConfig().journeyLayout === 'combined';
+  const welcomeName = memberDisplayName ? `${memberDisplayName}, ${companyName}` : companyName;
 
   return (
     <motion.div
@@ -458,6 +536,9 @@ function InfotainmentHeadUnit({
               <div className="pre-journey-stage__intro-panel">
                 <div className="infotainment-console__screen-glass" aria-hidden />
                 <div className="pre-journey-stage__intro-text">
+                  {introRoll ? (
+                    <IntroCreditRoll welcomeName={welcomeName} onComplete={onNext} />
+                  ) : (
                   <AnimatePresence mode="wait">
                     <motion.div
                       key={currentSlide}
@@ -471,7 +552,7 @@ function InfotainmentHeadUnit({
                         <div className="intro-slide__welcome">
                           <p className="intro-slide__text">{INTRO_WELCOME_GREETING}</p>
                           <p className="intro-slide__text intro-slide__text--company">
-                            {memberDisplayName ? `${memberDisplayName}, ${companyName}` : companyName}
+                            {welcomeName}
                           </p>
                         </div>
                       ) : (
@@ -481,6 +562,7 @@ function InfotainmentHeadUnit({
                       )}
                     </motion.div>
                   </AnimatePresence>
+                  )}
                 </div>
               </div>
             </div>
@@ -505,8 +587,13 @@ function InfotainmentHeadUnit({
             />
           </div>
           <div className="infotainment-headunit__control-group infotainment-headunit__control-group--right">
-            <HeadunitNavButton label="Next" onClick={onNext} side="right" hintGlow />
-            <HeadunitDialButton direction="next" onClick={onNext} label="Next slide" hintGlow />
+            <HeadunitNavButton label={introRoll ? 'Skip' : 'Next'} onClick={onNext} side="right" hintGlow />
+            <HeadunitDialButton
+              direction="next"
+              onClick={onNext}
+              label={introRoll ? 'Skip intro' : 'Next slide'}
+              hintGlow
+            />
           </div>
         </div>
       </InfotainmentHeadunitFrame>
@@ -747,23 +834,59 @@ type ArrivalStep = 'arrived' | 'rerouting';
 function JourneyNavArrivalOverlay({
   step,
   aapexExhibitor = false,
+  onClose,
 }: {
   step: ArrivalStep;
   aapexExhibitor?: boolean;
+  /** Makes the overlay a dismissible dialog (unified map). */
+  onClose?: () => void;
 }) {
   const isRerouting = step === 'rerouting';
 
+  useEffect(() => {
+    if (!onClose) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
   return (
     <motion.div
-      className="journey-nav-arrival"
+      className={`journey-nav-arrival${onClose ? ' journey-nav-arrival--dismissible' : ''}`}
       initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ duration: scalePlaybackS(0.38), ease: [0.4, 0, 0.2, 1] }}
     >
+      {onClose ? (
+        <button
+          type="button"
+          className="journey-nav-arrival__scrim"
+          aria-label="Close"
+          tabIndex={-1}
+          onClick={onClose}
+        />
+      ) : null}
       <div
         className={`journey-nav-arrival__card${isRerouting ? ' journey-nav-arrival__card--rerouting' : ''}`}
+        role={onClose ? 'dialog' : undefined}
+        aria-modal={onClose ? true : undefined}
+        aria-label={onClose ? (isRerouting ? 'Re-routing to AAPEX 2026' : 'You made it to AAPEX 2025') : undefined}
       >
+        {onClose ? (
+          <button
+            type="button"
+            className="journey-nav-arrival__close"
+            aria-label="Close"
+            onClick={onClose}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+            </svg>
+          </button>
+        ) : null}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={step}
@@ -1382,6 +1505,245 @@ function GpsNavSection({
   );
 }
 
+// ── Unified GPS map (`?journeyLayout=combined`) ────────────────────────────────
+
+type UnifiedNavItem = 'events' | 'webinar';
+
+function JourneyNavAapexLabel({ open, onOpen }: { open: boolean; onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      className="journey-nav-aapex-label"
+      onClick={onOpen}
+      aria-haspopup="dialog"
+      aria-expanded={open}
+    >
+      <span className="journey-nav-aapex-label__copy">
+        <span className="journey-nav-aapex-label__eyebrow">En route to</span>
+        <span className="journey-nav-aapex-label__destination">AAPEX</span>
+      </span>
+      <svg className="journey-nav-aapex-label__chevron" viewBox="0 0 10 14" aria-hidden>
+        <path d="M2 1.5 L8 7 L2 12.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  );
+}
+
+function GpsNavUnifiedSection({
+  onGoToHood,
+  onGoBack,
+  eventsMetrics,
+  registerDashboardNav,
+  allowLeaveToHood = true,
+}: {
+  onGoToHood: () => void;
+  onGoBack: () => void;
+  eventsMetrics: EventsMetrics;
+  registerDashboardNav?: RegisterDashboardNav;
+  allowLeaveToHood?: boolean;
+}) {
+  const attendanceTarget = eventsMetrics.attendancePct;
+  const webinarTarget = eventsMetrics.webinarCount;
+  const aapexAttended = eventsMetrics.aapexAttended !== false;
+  const closedArrivalStep: ArrivalStep = aapexAttended ? 'arrived' : 'rerouting';
+  const reduceMotion = prefersReducedMotion();
+
+  const [barW, setBarW] = useState(reduceMotion ? attendanceTarget : 0);
+  const [hoursCount, setHoursCount] = useState(reduceMotion ? webinarTarget : 0);
+  const [selected, setSelected] = useState<UnifiedNavItem | null>(null);
+  const [arrivalOpen, setArrivalOpen] = useState(false);
+  const [arrivalStep, setArrivalStep] = useState<ArrivalStep>(closedArrivalStep);
+  const [leavingForHood, setLeavingForHood] = useState(false);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min((now - start) / EVENT_BAR_FILL_MS, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setBarW(Math.round(eased * attendanceTarget));
+      setHoursCount(Math.round(eased * webinarTarget));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [reduceMotion, attendanceTarget, webinarTarget]);
+
+  const toggleItem = (item: UnifiedNavItem) => {
+    playUiClickSound();
+    setSelected((current) => (current === item ? null : item));
+  };
+
+  const openArrival = useCallback(() => {
+    setSelected(null);
+    setArrivalStep(closedArrivalStep);
+    setArrivalOpen(true);
+    if (aapexAttended) {
+      playAapexArrivalAlertSound();
+    } else {
+      playAapex2026RerouteAlertSound();
+    }
+  }, [aapexAttended, closedArrivalStep]);
+
+  const closeArrival = useCallback(() => {
+    setArrivalOpen(false);
+    setArrivalStep(closedArrivalStep);
+  }, [closedArrivalStep]);
+
+  const handleBack = useCallback(() => {
+    playUiClickSound();
+    if (arrivalOpen) {
+      if (arrivalStep === 'rerouting' && aapexAttended) {
+        setArrivalStep('arrived');
+        return;
+      }
+      closeArrival();
+      return;
+    }
+    onGoBack();
+  }, [arrivalOpen, arrivalStep, aapexAttended, closeArrival, onGoBack]);
+
+  const handleNext = useCallback(() => {
+    if (arrivalOpen && arrivalStep === 'arrived') {
+      playUiClickSound(() => playAapex2026RerouteAlertSound());
+      setArrivalStep('rerouting');
+      return;
+    }
+    if (arrivalOpen) {
+      playUiClickSound();
+      closeArrival();
+      return;
+    }
+    if (!allowLeaveToHood || leavingForHood) return;
+    playUiClickSound();
+    setLeavingForHood(true);
+    onGoToHood();
+  }, [arrivalOpen, arrivalStep, closeArrival, allowLeaveToHood, leavingForHood, onGoToHood]);
+
+  const canNext = arrivalOpen || (allowLeaveToHood && !leavingForHood);
+  const mapNavBridgeOwnerRef = useRef({});
+
+  useEffect(() => {
+    if (!registerDashboardNav) return;
+    registerDashboardNav(
+      {
+        back: handleBack,
+        next: handleNext,
+        canBack: !leavingForHood,
+        canNext,
+      },
+      mapNavBridgeOwnerRef.current,
+    );
+    return () => registerDashboardNav(null, mapNavBridgeOwnerRef.current);
+  }, [registerDashboardNav, handleBack, handleNext, leavingForHood, canNext]);
+
+  const webinarCopy = getWebinarCopy(webinarTarget);
+  const webinarExpanded = selected === 'webinar';
+  const eventsExpanded = selected === 'events';
+
+  return (
+    <div className="journey-nav-stage-inner journey-nav-stage-inner--tray-visible journey-nav-stage-inner--unified">
+      <div className="journey-nav-slide-bg" aria-hidden>
+        <Suspense fallback={null}>
+          <JourneyNavMapAnimation playbackPaused={arrivalOpen} />
+        </Suspense>
+      </div>
+
+      <AnimatePresence>
+        {arrivalOpen && (
+          <JourneyNavArrivalOverlay
+            key="journey-nav-arrival"
+            step={arrivalStep}
+            aapexExhibitor={eventsMetrics.aapexExhibitor}
+            onClose={closeArrival}
+          />
+        )}
+      </AnimatePresence>
+
+      <motion.div
+        className="journey-nav-ui journey-nav-ui--unified"
+        animate={{ opacity: leavingForHood ? 0 : 1 }}
+        transition={{ duration: GPS_POPUP_EXIT_MS / 1000, ease: [0.4, 0, 0.2, 1] }}
+      >
+        <div className="journey-nav-popup-row journey-nav-popup-row--route-aligned">
+          <div className="journey-nav-popup-overlay">
+            <div className="journey-nav-popup-stack">
+              <div
+                className={[
+                  'gps-popup-stack__item',
+                  'journey-nav-unified__item',
+                  webinarExpanded ? 'journey-nav-unified__item--selected' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              >
+                <GpsPopupContent
+                  phase={3}
+                  isActive
+                  dotCount={1}
+                  evtPct={attendanceTarget}
+                  barW={barW}
+                  webinarHours={hoursCount}
+                  detailsReady={webinarExpanded}
+                  eventsMetrics={eventsMetrics}
+                />
+                <button
+                  type="button"
+                  className="journey-nav-unified__hit"
+                  onClick={() => toggleItem('webinar')}
+                  aria-expanded={webinarExpanded}
+                  aria-label={`${webinarCopy.subtitle}: ${webinarTarget} ${webinarTarget === 1 ? 'hour' : 'hours'}. ${webinarExpanded ? 'Hide' : 'Show'} details`}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="journey-nav-unified__center">
+          <div className="journey-nav-unified__here">
+            <JourneyNavDriverMarker />
+            <JourneyNavAapexLabel open={arrivalOpen} onOpen={openArrival} />
+          </div>
+        </div>
+
+        <div
+          className={[
+            'journey-nav-unified__item',
+            'journey-nav-unified__item--events',
+            eventsExpanded ? 'journey-nav-unified__item--selected' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
+          <GpsAttendanceBottomBar
+            evtPct={attendanceTarget}
+            barW={barW}
+            detailsReady
+            eventsMetrics={eventsMetrics}
+            compact={!eventsExpanded}
+            showScreen
+          />
+          <button
+            type="button"
+            className="journey-nav-unified__hit"
+            onClick={() => toggleItem('events')}
+            aria-expanded={eventsExpanded}
+            aria-label={`${attendanceTarget}% in-person event attendance. ${eventsExpanded ? 'Hide' : 'Show'} details`}
+          />
+        </div>
+      </motion.div>
+
+      <GpsMapControlTray
+        eventsMetrics={eventsMetrics}
+        onBack={handleBack}
+        onNext={handleNext}
+        nextDisabled={!canNext}
+      />
+    </div>
+  );
+}
+
 function JourneySectionSubtitle({
   sectionIdx,
   subtitle,
@@ -1585,6 +1947,11 @@ function JourneyNavCounterReadout({
 
 type CounterSection = Extract<JourneySection, { type: 'counter' }>;
 
+/** Counter slides and the combined all-stats slide share the counter scene (vs. the GPS map). */
+function isCounterSceneSection(section: JourneySection | null | undefined): boolean {
+  return section?.type === 'counter' || section?.type === 'combined';
+}
+
 function JourneySectionCounterGauge({
   section,
   sectionIdx,
@@ -1630,6 +1997,196 @@ function JourneySectionCounterGauge({
       {...sharedProps}
       variant={section.gaugeVariant ?? 'speedometer'}
     />
+  );
+}
+
+function JourneyCombinedTileGauge({
+  item,
+  communities,
+}: {
+  item: JourneyCombinedItem;
+  communities?: string[];
+}) {
+  if (item.gaugeVariant === 'community-logo') {
+    return (
+      <>
+        <CommunityLogoGauge communities={item.communities ?? communities} counterDialBox />
+        <JourneyNavCounterReadout
+          target={item.target}
+          label={item.label}
+          animationKey={item.id}
+        />
+      </>
+    );
+  }
+
+  return (
+    <JourneyCounterGauge
+      target={item.target}
+      label={item.label}
+      labelLines={item.labelLines}
+      animationKey={item.id}
+      duration={JOURNEY_GAUGE_DURATION_MS}
+      readoutMode="below"
+      circleSize="100%"
+      counterDialBox
+      wideSemicircle
+      variant={item.gaugeVariant ?? 'speedometer'}
+    />
+  );
+}
+
+/**
+ * All four journey stats on one slide. Hover/focus previews an item's message on the
+ * shared head-unit screen; click pins it and reveals that item's specific CTA next to
+ * the general Invite Users CTA.
+ */
+function JourneyCombinedDashboard({
+  section,
+  communities,
+  showNav,
+  canBack,
+  canNext,
+  onBack,
+  onNext,
+}: {
+  section: JourneyCombinedSection;
+  communities?: string[];
+  showNav: boolean;
+  canBack: boolean;
+  canNext: boolean;
+  onBack: () => void;
+  onNext: () => void;
+}) {
+  const [previewId, setPreviewId] = useState<JourneyCombinedItem['id'] | null>(null);
+  const [selectedId, setSelectedId] = useState<JourneyCombinedItem['id'] | null>(null);
+  const activeId = previewId ?? selectedId;
+  const activeItem = section.items.find((item) => item.id === activeId) ?? null;
+  const selectedItem = section.items.find((item) => item.id === selectedId) ?? null;
+  const secondaryButton = selectedItem?.footerButton;
+
+  const toggleSelected = (id: JourneyCombinedItem['id']) => {
+    playUiClickSound();
+    setSelectedId((prev) => (prev === id ? null : id));
+  };
+
+  return (
+    <div className="journey-combined">
+      <div className="journey-combined__tiles" role="group" aria-label="Journey statistics">
+        {section.items.map((item) => {
+          const isSelected = item.id === selectedId;
+          const isActive = item.id === activeId;
+          return (
+            <div
+              key={item.id}
+              className={[
+                'journey-combined__tile',
+                `journey-combined__tile--${item.id}`,
+                isActive ? 'journey-combined__tile--active' : '',
+                isSelected ? 'journey-combined__tile--selected' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              onPointerEnter={() => setPreviewId(item.id)}
+              onPointerLeave={() => setPreviewId(null)}
+            >
+              <h3 className="journey-combined__tile-title">{item.subtitle}</h3>
+              <div
+                className="journey-counter-panel__gauge journey-combined__gauge"
+                aria-hidden
+                {...{ inert: '' }}
+              >
+                <JourneyCombinedTileGauge item={item} communities={communities} />
+              </div>
+              <button
+                type="button"
+                className="journey-combined__tile-hit"
+                aria-pressed={isSelected}
+                aria-label={`${item.subtitle}: ${item.target.toLocaleString()} ${item.label}`}
+                onFocus={() => setPreviewId(item.id)}
+                onBlur={() => setPreviewId(null)}
+                onClick={() => toggleSelected(item.id)}
+              />
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="journey-combined__headunit infotainment-headunit">
+        <InfotainmentHeadunitFrame
+          className="journey-counter-panel__frame journey-combined__frame"
+          contentClassName="journey-counter-panel__frame-body journey-combined__frame-body"
+        >
+          <div className="journey-counter-panel__screen-well journey-combined__screen-well">
+            <div className="journey-counter-panel__screen journey-combined__screen" aria-live="polite">
+              <div className="journey-counter-panel__screen-glass" aria-hidden />
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeItem?.id ?? 'default'}
+                  className="journey-combined__screen-copy"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16 }}
+                >
+                  <p className="journey-combined__screen-title">
+                    {activeItem?.subtitle ?? section.subtitle}
+                  </p>
+                  <p className="journey-counter-panel__message journey-combined__message">
+                    {activeItem?.footerMessage ?? section.defaultMessage}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+          <div className="journey-counter-panel__controls journey-combined__controls">
+            {showNav ? (
+              <HeadunitChevronNavButton
+                direction="left"
+                onClick={onBack}
+                disabled={!canBack}
+                ariaLabel="Previous section"
+              />
+            ) : null}
+            <div className="journey-combined__ctas">
+              <a
+                className="journey-counter-panel__cta journey-combined__cta"
+                href={section.primaryButton.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {section.primaryButton.label}
+              </a>
+              <AnimatePresence initial={false}>
+                {secondaryButton ? (
+                  <motion.a
+                    key={selectedItem?.id}
+                    className="journey-counter-panel__cta journey-combined__cta journey-combined__cta--secondary"
+                    href={secondaryButton.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    initial={{ opacity: 0, scale: 0.92 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.92 }}
+                    transition={{ duration: 0.18 }}
+                  >
+                    {secondaryButton.label}
+                  </motion.a>
+                ) : null}
+              </AnimatePresence>
+            </div>
+            {showNav ? (
+              <HeadunitChevronNavButton
+                direction="right"
+                onClick={onNext}
+                disabled={!canNext}
+                ariaLabel="Next section"
+              />
+            ) : null}
+          </div>
+        </InfotainmentHeadunitFrame>
+      </div>
+    </div>
   );
 }
 
@@ -1744,7 +2301,7 @@ function YourJourney({
   }, [sectionIdx, journeySections, changeSectionIdx, hideCounterCopy]);
 
   useEffect(() => {
-    if (!registerDashboardNav || section.type !== 'counter') return;
+    if (!registerDashboardNav || !isCounterSceneSection(section)) return;
 
     registerDashboardNav({
       back: goToPrevJourneySection,
@@ -1868,6 +2425,16 @@ function YourJourney({
       >
         <main className="journey-layout__main journey-layout__main--nav">
           <div className="journey-layout__nav-stage">
+            {section.unified ? (
+            <GpsNavUnifiedSection
+              key={`${sectionIdx}-unified`}
+              eventsMetrics={eventsMetrics}
+              onGoToHood={onGoToHood}
+              onGoBack={goToPrevJourneySection}
+              allowLeaveToHood={allowLeaveToHood}
+              registerDashboardNav={registerDashboardNav}
+            />
+            ) : (
             <GpsNavSection
               key={`${sectionIdx}-${initialGpsPhase}`}
               initialPhase={initialGpsPhase}
@@ -1883,7 +2450,35 @@ function YourJourney({
                 transition: JOURNEY_SCENE_TRANSITION,
               }}
             />
+            )}
           </div>
+        </main>
+      </motion.div>
+      ) : section.type === 'combined' ? (
+      <motion.div
+        key="journey-combined"
+        layout={false}
+        className={[
+          'journey-layout',
+          'journey-layout--counter',
+          'journey-layout--combined',
+          'journey-scene-layer',
+          hideCounterCopy ? 'journey-layout--combined-embed' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        {...counterSceneMotion}
+      >
+        <main className="journey-layout__main journey-layout__main--counter journey-layout__main--combined">
+          <JourneyCombinedDashboard
+            section={section}
+            communities={communities}
+            showNav={!hideCounterCopy}
+            canBack={!isFirst}
+            canNext={!isLast}
+            onBack={goToPrevJourneySection}
+            onNext={goToNextJourneySection}
+          />
         </main>
       </motion.div>
       ) : (
@@ -2036,7 +2631,7 @@ function DashboardPanel({
   }, [isJourney, journeyInitialSectionIdx, journeyInitialGpsPhase]);
   const journeySection = isJourney ? journeySections[journeySectionIdx] : null;
   const isMapScene = journeySection?.type === 'nav';
-  const isCounterScene = journeySection?.type === 'counter';
+  const isCounterScene = isCounterSceneSection(journeySection);
   const usesPanelArch = !isHood;
   const showDashboardChrome = !isHood;
   const isDashboardExiting =
@@ -2086,7 +2681,7 @@ function DashboardPanel({
   const canExitJourneyToIntro =
     isJourney &&
     journeySectionIdx === 0 &&
-    journeySections[0]?.type === 'counter' &&
+    isCounterSceneSection(journeySections[0]) &&
     Boolean(onExitJourneyToIntro);
 
   const handlePanelBack = useCallback(() => {
@@ -2167,10 +2762,10 @@ function DashboardPanel({
       const prev = journeySectionIdx;
       const enteringMap =
         journeySections[idx]?.type === 'nav' &&
-        journeySections[prev]?.type === 'counter' &&
+        isCounterSceneSection(journeySections[prev]) &&
         prev !== idx;
       const exitingMap =
-        journeySections[idx]?.type === 'counter' &&
+        isCounterSceneSection(journeySections[idx]) &&
         journeySections[prev]?.type === 'nav' &&
         prev !== idx;
       if (enteringMap || exitingMap) {
@@ -2620,14 +3215,13 @@ export function DrivingView({
   report: WrappedReport;
   embedded?: boolean;
 }) {
-  const { sectionOnly, section: embedSection } = getEmbedConfig();
-  const allJourneySections = buildJourneySections(report);
+  const { sectionOnly, section: embedSection, journeyLayout } = getEmbedConfig();
+  const allJourneySections = buildJourneySections(report, journeyLayout);
+  /** The combined layout rolls all intro copy on one screen. */
+  const introSlideCount = journeyLayout === 'combined' ? 1 : DRIVING_SLIDE_COUNT;
   const journeySections =
     sectionOnly && embedSection === 'journey'
-      ? allJourneySections.filter(
-          (section): section is Extract<JourneySection, { type: 'counter' }> =>
-            section.type === 'counter',
-        )
+      ? allJourneySections.filter((section) => section.type !== 'nav')
       : allJourneySections;
   const journeyNavSectionIndex = allJourneySections.length - 1;
   const [currentSlide, setCurrentSlide] = useState<number | null>(null);
@@ -2850,7 +3444,7 @@ export function DrivingView({
 
   const handleSlideNext = () => {
     if (currentSlide === null) return;
-    const isEnteringJourney = currentSlide === DRIVING_SLIDE_COUNT - 1;
+    const isEnteringJourney = currentSlide >= introSlideCount - 1;
 
     if (isEnteringJourney) {
       playUiClickSound();
@@ -3144,8 +3738,8 @@ export function DrivingView({
     if (sectionOnly) return;
     playUiClickSound();
     setCurrentScreen(null);
-    setCurrentSlide(DRIVING_SLIDE_COUNT - 1);
-  }, [sectionOnly]);
+    setCurrentSlide(introSlideCount - 1);
+  }, [sectionOnly, introSlideCount]);
 
   const handleStart = useCallback(() => {
     if (sectionOnly && embedSection) {
@@ -3281,6 +3875,7 @@ export function DrivingView({
         pinBackdropToDashboard ? 'driving-view-root--backdrop-pinned' : '',
         currentScreen === 'journey' ? 'driving-view-root--journey' : '',
         hideJourneyDrivingScene ? 'driving-view-root--section-only-journey' : '',
+        journeyLayout === 'combined' ? 'driving-view-root--journey-combined' : '',
         embedded ? 'driving-view-root--embedded' : '',
       ]
         .filter(Boolean)
