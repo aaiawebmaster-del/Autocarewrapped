@@ -7803,8 +7803,8 @@ html.is-embedded:has(.driving-view-root--section-only-journey) #root {
 .journey-nav-arrival__destination-logo {
   display: block;
   width: auto;
-  height: clamp(45px, 4.8vh, 52px);
-  max-width: min(100%, 360px);
+  height: clamp(48px, 5.4vh, 58px);
+  max-width: min(100%, 280px);
   margin: clamp(6px, 0.8vh, 8px) auto 0;
   object-fit: contain;
 }
@@ -7898,7 +7898,10 @@ html.is-embedded:has(.driving-view-root--section-only-journey) #root {
   max-width: 100%;
   box-sizing: border-box;
   text-decoration: none;
-  text-transform: uppercase;
+  /* Keep mixed-case show URL + year (e.g. AAPEXShow.com | AAPEX 2027). */
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: clamp(0.75rem, 1.2vw, 0.8125rem);
   color: #0a0c0f;
   background: var(--gps-arrival-accent);
   border: 1px solid color-mix(in srgb, var(--gps-arrival-accent) 85%, transparent);

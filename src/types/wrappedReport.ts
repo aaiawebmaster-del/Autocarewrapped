@@ -37,9 +37,9 @@ export type WrappedReport = {
     attendancePct: number;
     /** Total webinars attended; UI may label this as hours. */
     webinarCount: number;
-    /** Listed as an AAPEX exhibitor — changes AAPEX 2026 arrival copy. */
+    /** Listed as an AAPEX exhibitor (retained for reporting / future copy variants). */
     aapexExhibitor?: boolean;
-    /** When false, skip the AAPEX 2025 arrival slide and show AAPEX 2026 re-routing first. */
+    /** Retained for reporting; AAPEX journey now shows a single Next Stop slide for everyone. */
     aapexAttended?: boolean;
   };
   products: {

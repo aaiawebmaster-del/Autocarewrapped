@@ -6,7 +6,7 @@ export const CTA_DISPLAY_LABELS: Record<keyof typeof EXTERNAL_CTA_LINKS, string>
   exploreAllCommunities: 'Explore all communities',
   exploreAllCommittees: 'Explore all committees',
   browseWebinarLibrary: 'Browse webinar library',
-  aapex2026: 'AAPEX 2026',
+  aapex2026: 'AAPEX 2027 | Nov. 2-4 2027',
   exploreAutoCareVip: 'Explore Auto Care VIP',
   seeLatestReleases: 'See latest releases',
   catalogAssessmentTool: 'Catalog assessment tool',

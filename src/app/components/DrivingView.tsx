@@ -20,7 +20,7 @@ import {
   type TirePhase,
 } from './MapSimulation';
 import carStartSound from '../../assets/car-start-drive-off.mp3';
-import aapexLogoUrl from '../../assets/aapex-logo.svg';
+import aapexLogoUrl from '../../assets/aapex-logo-universal.png';
 import { playJourneySlideOutcomeSound } from '@/lib/journeySlideSound';
 import {
   playNoInPersonEventsAlertSound,
@@ -29,10 +29,7 @@ import {
   startAttendanceCalculatingSound,
   stopAttendanceCalculatingSound,
 } from '@/lib/journeyAttendanceSound';
-import {
-  playAapexArrivalAlertSound,
-  playAapex2026RerouteAlertSound,
-} from '@/lib/journeyAapexSound';
+import { playAapex2026RerouteAlertSound } from '@/lib/journeyAapexSound';
 import { stopHoodStandardsDataProcessingBeep } from '@/lib/hoodStandardsClickSound';
 import { playUiClickSound, primeUiClickSoundSession } from '@/lib/uiClickSound';
 import { isAppAudioMuted, playAppAudio } from '@/lib/appAudio';
@@ -48,7 +45,7 @@ import { DashboardWideDecor } from './DashboardWideDecor';
 import { EXTERNAL_CTA_LINKS } from '@/lib/externalCtaLinks';
 import { BRAND_PRIMARY } from '@/lib/brandColors';
 import { buildJourneySections, type JourneySection } from '@/lib/buildJourneySections';
-import { getAapex2026DetailMessage, getInitialTirePhase } from '@/lib/contentVariants';
+import { getInitialTirePhase } from '@/lib/contentVariants';
 import { DRIVE_PAGE_URL, getEmbedConfig, type EmbedSection } from '@/lib/embedConfig';
 import {
   JOURNEY_CALCULATING_HOLD_MS,
@@ -742,17 +739,7 @@ function getJourneyNavStackPhases(visiblePopupPhase: number | null): number[] {
   return [];
 }
 
-type ArrivalStep = 'arrived' | 'rerouting';
-
-function JourneyNavArrivalOverlay({
-  step,
-  aapexExhibitor = false,
-}: {
-  step: ArrivalStep;
-  aapexExhibitor?: boolean;
-}) {
-  const isRerouting = step === 'rerouting';
-
+function JourneyNavArrivalOverlay() {
   return (
     <motion.div
       className="journey-nav-arrival"
@@ -761,69 +748,30 @@ function JourneyNavArrivalOverlay({
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ duration: scalePlaybackS(0.38), ease: [0.4, 0, 0.2, 1] }}
     >
-      <div
-        className={`journey-nav-arrival__card${isRerouting ? ' journey-nav-arrival__card--rerouting' : ''}`}
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={step}
-            className="journey-nav-arrival__content"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: scalePlaybackS(0.28), ease: [0.4, 0, 0.2, 1] }}
-          >
-            <div className="journey-nav-arrival__icon" aria-hidden>
-              {isRerouting ? (
-                <svg viewBox="0 0 640 640" className="journey-nav-arrival__route-icon" aria-hidden>
-                  <path d={TURN_RIGHT_PATH} fill="currentColor" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.75" />
-                  <path
-                    d="M8 12.5l2.5 2.5L16 9"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              )}
-            </div>
-            <p className="journey-nav-arrival__eyebrow">
-              {isRerouting ? 'Re-routing to' : 'YOU MADE IT'}
-            </p>
-            {isRerouting ? (
-              <img
-                src={aapexLogoUrl}
-                alt="AAPEX 2026"
-                className="journey-nav-arrival__destination-logo"
-              />
-            ) : (
-              <p className="journey-nav-arrival__destination">AAPEX 2025</p>
-            )}
-            <p
-              className={`journey-nav-arrival__detail${isRerouting ? ' journey-nav-arrival__detail--lead' : ''}`}
+      <div className="journey-nav-arrival__card journey-nav-arrival__card--rerouting">
+        <div className="journey-nav-arrival__content">
+          <div className="journey-nav-arrival__icon" aria-hidden>
+            <svg viewBox="0 0 640 640" className="journey-nav-arrival__route-icon" aria-hidden>
+              <path d={TURN_RIGHT_PATH} fill="currentColor" />
+            </svg>
+          </div>
+          <p className="journey-nav-arrival__eyebrow">Next Stop</p>
+          <img
+            src={aapexLogoUrl}
+            alt="AAPEX"
+            className="journey-nav-arrival__destination-logo"
+          />
+          <div className="journey-nav-arrival__actions">
+            <a
+              href={EXTERNAL_CTA_LINKS.aapex2026}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="journey-nav-arrival__btn journey-nav-arrival__btn--aapex"
             >
-              {isRerouting
-                ? getAapex2026DetailMessage(aapexExhibitor)
-                : 'Thank you for Attending AAPEX 2025.'}
-            </p>
-            {isRerouting ? (
-              <div className="journey-nav-arrival__actions">
-                <a
-                  href={EXTERNAL_CTA_LINKS.aapex2026}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="journey-nav-arrival__btn journey-nav-arrival__btn--aapex"
-                >
-                  AAPEX 2026
-                </a>
-              </div>
-            ) : null}
-          </motion.div>
-        </AnimatePresence>
+              AAPEX 2027 | Nov. 2-4 2027
+            </a>
+          </div>
+        </div>
       </div>
     </motion.div>
   );
@@ -881,8 +829,6 @@ function GpsNavSection({
 }) {
   const attendanceTarget = eventsMetrics.attendancePct;
   const webinarTarget = eventsMetrics.webinarCount;
-  const aapexAttended = eventsMetrics.aapexAttended !== false;
-  const initialArrivalStep: ArrivalStep = aapexAttended ? 'arrived' : 'rerouting';
   const [phase, setPhase] = useState(initialPhase);
   const [dotCount, setDotCount] = useState(1);
   const [barW, setBarW] = useState(initialPhase >= 2 ? attendanceTarget : 0);
@@ -891,7 +837,6 @@ function GpsNavSection({
   );
   const [popupMinimized, setPopupMinimized] = useState(false);
   const [attendanceCalculating, setAttendanceCalculating] = useState(false);
-  const [arrivalStep, setArrivalStep] = useState<ArrivalStep>(initialArrivalStep);
   const [mapReplayKey, setMapReplayKey] = useState(0);
   const [leavingForHood, setLeavingForHood] = useState(false);
   const [visiblePopupPhase, setVisiblePopupPhase] = useState<number | null>(
@@ -1050,7 +995,6 @@ function GpsNavSection({
   };
 
   const handleRestartSequence = useCallback(() => {
-    setArrivalStep(initialArrivalStep);
     setPopupMinimized(false);
     setAttendanceRevealExpanded(false);
     setExitingToArrival(false);
@@ -1065,7 +1009,7 @@ function GpsNavSection({
     }
     setPhase(1);
     setBarW(0);
-  }, [initialPhase, initialArrivalStep]);
+  }, [initialPhase]);
 
   const handleNavBack = () => {
     playUiClickSound();
@@ -1107,36 +1051,16 @@ function GpsNavSection({
     if (!exitingToArrival) return;
     setExitingToArrival(false);
     setPhase(4);
-    if (aapexAttended) {
-      playAapexArrivalAlertSound();
-      return;
-    }
-    setArrivalStep('rerouting');
     playAapex2026RerouteAlertSound();
   };
 
   const handleArrivalNavBack = () => {
     playUiClickSound();
-    if (arrivalStep === 'rerouting') {
-      if (!aapexAttended) {
-        setPhase(3);
-        setHoursCount(webinarTarget);
-        return;
-      }
-      setArrivalStep('arrived');
-      return;
-    }
-    handleRestartSequence();
+    setPhase(3);
+    setHoursCount(webinarTarget);
   };
 
   const handleArrivalNavNext = () => {
-    if (arrivalStep === 'arrived') {
-      playUiClickSound(() => {
-        playAapex2026RerouteAlertSound();
-      });
-      setArrivalStep('rerouting');
-      return;
-    }
     if (!allowLeaveToHood) return;
     playUiClickSound();
     handleGoToHoodWithTransition();
@@ -1169,11 +1093,6 @@ function GpsNavSection({
     transition: JOURNEY_SCENE_TRANSITION,
   };
 
-  useEffect(() => {
-    if (phase === 4) return;
-    setArrivalStep(initialArrivalStep);
-  }, [phase, initialArrivalStep]);
-
   const mapNavBridgeOwnerRef = useRef({});
 
   useEffect(() => {
@@ -1183,7 +1102,7 @@ function GpsNavSection({
     const mapCanNext =
       !leavingForHood &&
       (showArrivalOverlay
-        ? arrivalStep === 'arrived' || (arrivalStep === 'rerouting' && allowLeaveToHood)
+        ? allowLeaveToHood
         : phase >= 2 && phase <= 3 && canAdvance);
 
     registerDashboardNav({
@@ -1210,7 +1129,6 @@ function GpsNavSection({
     registerDashboardNav,
     leavingForHood,
     showArrivalOverlay,
-    arrivalStep,
     allowLeaveToHood,
     phase,
     canAdvance,
@@ -1241,11 +1159,7 @@ function GpsNavSection({
 
       <AnimatePresence>
         {showArrivalOverlay && (
-          <JourneyNavArrivalOverlay
-            key="journey-nav-arrival"
-            step={arrivalStep}
-            aapexExhibitor={eventsMetrics.aapexExhibitor}
-          />
+          <JourneyNavArrivalOverlay key="journey-nav-arrival" />
         )}
       </AnimatePresence>
 
@@ -1371,11 +1285,7 @@ function GpsNavSection({
           onBack={showArrivalOverlay ? handleArrivalNavBack : handleNavBack}
           onNext={showArrivalOverlay ? handleArrivalNavNext : handleAdvance}
           nextLabel={showArrivalOverlay ? 'next' : advanceLabel}
-          nextDisabled={
-            showArrivalOverlay
-              ? arrivalStep === 'rerouting' && !allowLeaveToHood
-              : !canAdvance
-          }
+          nextDisabled={showArrivalOverlay ? !allowLeaveToHood : !canAdvance}
         />
       )}
     </div>

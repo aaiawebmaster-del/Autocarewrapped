@@ -127,13 +127,6 @@ export function getAttendanceCopy(
   return copy[variant];
 }
 
-export function getAapex2026DetailMessage(aapexExhibitor = false): string {
-  if (aapexExhibitor) {
-    return "You're front and center at our industry's homecoming. See what's new at the upcoming show.";
-  }
-  return 'Being at AAPEX is the #1 way to not only stay connected and forge new business.';
-}
-
 export function getWebinarMessageBody(hours: number): string {
   if (hours <= 5) {
     return 'See what you missed and view our webinars on-demand on the Digital Hub.';
