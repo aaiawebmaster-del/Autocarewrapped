@@ -3,6 +3,7 @@ import acpnCommunityLogo from '../assets/acpn-community-color.svg?url';
 import awdaCommunityLogo from '../assets/awda-community-logo.svg?url';
 import filterManufacturersCommunityLogo from '../assets/filter-manufacturers-community-logo.png?url';
 import importVehicleCommunityLogo from '../assets/import-vehicle-community-logo.svg?url';
+import manufacturersRepresentativesCommunityLogo from '../assets/manufacturers-representatives-community-logo.png?url';
 import pbesCommunityLogo from '../assets/pbes-community-logo.png?url';
 import toolAndEquipmentCommunityLogo from '../assets/tool-and-equipment-community-logo.png?url';
 import vehicleServiceExpertsCommunityLogo from '../assets/vehicle-service-experts-community-logo.png?url';
@@ -129,6 +130,16 @@ const COMMUNITY_MATCHERS: CommunityMatcher[] = [
       width: 1143,
       height: 452,
       src: vehicleServiceExpertsCommunityLogo,    },
+  },
+  {
+    pattern: /manufacturers['’]?\s*representatives?|manufacturers['’]?\s*reps?\b/i,
+    asset: {
+      id: 'manufacturers-representatives',
+      href: EXPLORE_COMMUNITIES_HREF,
+      width: 573,
+      height: 260,
+      src: manufacturersRepresentativesCommunityLogo,
+    },
   },
 ];
 
