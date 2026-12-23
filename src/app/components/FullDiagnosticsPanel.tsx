@@ -106,15 +106,18 @@ function DiagnosticsJourneyStatsRow({
   const useTwoColumnStack = stackColumns > 1;
 
   useLayoutEffect(() => {
-    if (!counterOnly || !bandRootRef?.current) return;
-    const bandRootEl = bandRootRef.current;
+    if (!counterOnly) return;
 
     let observer: ResizeObserver | null = null;
     let cancelled = false;
+    let retryFrame = 0;
+
+    const resolveBandRoot = () => bandRootRef?.current ?? splitRef.current;
 
     const syncLogoDialSize = () => {
+      const bandRootEl = resolveBandRoot();
       const communityGaugeEl = communityGaugeRef.current;
-      if (!communityGaugeEl) return;
+      if (!bandRootEl || !communityGaugeEl) return;
       const useSingleSlot = logoCount <= 1;
 
       const logoGaugeEl = communityGaugeEl.querySelector<HTMLElement>('.community-logo-gauge');
@@ -135,12 +138,14 @@ function DiagnosticsJourneyStatsRow({
       const gaugeRect = communityGaugeEl.getBoundingClientRect();
       const slotRect = dialSlotEl.getBoundingClientRect();
       const fitRect = fitContainerEl.getBoundingClientRect();
-      const fullColumnWidth = Math.max(
+      const measuredWidth = Math.max(
+        communityGaugeEl.clientWidth,
         logoGaugeEl.clientWidth,
         dialSlotEl.clientWidth,
-        communityGaugeEl.clientWidth,
         gaugeRect.width,
-        bandRect.width * 0.38,
+      );
+      const fullColumnWidth = Math.max(
+        measuredWidth > 0 ? measuredWidth : bandRect.width * 0.55,
         120,
       );
       const stackColumnGap =
@@ -189,6 +194,12 @@ function DiagnosticsJourneyStatsRow({
         logoGaugeEl
           .querySelectorAll<HTMLElement>('.community-logo-gauge__button, .community-logo-gauge__button--empty')
           .forEach((button) => {
+            if (stackColumns > 1) {
+              button.style.width = '100%';
+              button.style.maxWidth = '100%';
+              button.style.minWidth = '0px';
+              return;
+            }
             button.style.width = `${markWidth}px`;
             button.style.maxWidth = `${markWidth}px`;
             button.style.minWidth = `${markWidth}px`;
@@ -263,10 +274,14 @@ function DiagnosticsJourneyStatsRow({
 
     const startSync = () => {
       if (cancelled) return;
+      const bandRootEl = resolveBandRoot();
+      const communityGaugeEl = communityGaugeRef.current;
+      if (!bandRootEl || !communityGaugeEl) {
+        retryFrame = requestAnimationFrame(startSync);
+        return;
+      }
       syncLogoDialSize();
       requestAnimationFrame(syncLogoDialSize);
-      const communityGaugeEl = communityGaugeRef.current;
-      if (!communityGaugeEl) return;
       observer = new ResizeObserver(syncLogoDialSize);
       observer.observe(bandRootEl);
       observer.observe(communityGaugeEl);
@@ -279,13 +294,11 @@ function DiagnosticsJourneyStatsRow({
     };
 
     startSync();
-    if (!communityGaugeRef.current) {
-      requestAnimationFrame(startSync);
-    }
 
     return () => {
       cancelled = true;
       observer?.disconnect();
+      if (retryFrame) cancelAnimationFrame(retryFrame);
     };
   }, [bandRootRef, counterOnly, logoCount, stackColumns, stackRows]);
 
@@ -296,9 +309,11 @@ function DiagnosticsJourneyStatsRow({
         className={[
           'full-diagnostics__stats-row full-diagnostics__stats-row--counter-only full-diagnostics__stats-row--split',
           useTwoColumnStack ? 'full-diagnostics__stats-row--wide-communities' : '',
+          stackColumns >= 3 ? 'full-diagnostics__stats-row--dense-communities' : '',
         ]
           .filter(Boolean)
           .join(' ')}
+        style={{ ['--community-stack-columns' as string]: String(Math.max(stackColumns, 1)) }}
       >
         <div
           ref={gaugesRef}

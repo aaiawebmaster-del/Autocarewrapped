@@ -144,6 +144,7 @@ Tool and Equipment Community
 PBES Community
 Filter Manufacturers Community
 Vehicle Service Experts
+Manufacturers' Representatives
 ```
 
 Unknown names still appear in copy; known names unlock community logos.
