@@ -9615,13 +9615,34 @@ img.community-logo-gauge__logo-image.community-logo-gauge__logo--acc {
   .community-logo-gauge__stack-scaler
   .community-logo-gauge__stack {
   display: grid;
+  width: 100%;
+  max-width: 100%;
+  grid-template-columns: repeat(var(--community-stack-columns, 2), minmax(0, 1fr));
   grid-template-rows: repeat(3, auto);
   grid-auto-flow: column;
-  grid-auto-columns: auto;
-  column-gap: clamp(6px, 1vw, 12px);
+  column-gap: clamp(4px, 0.7vw, 8px);
+  row-gap: clamp(3px, 0.55vh, 6px);
   align-content: center;
-  justify-content: center;
-  justify-items: center;
+  justify-content: stretch;
+  justify-items: stretch;
+}
+
+.full-diagnostics__stats-column--communities
+  .full-diagnostics__stat-gauge--community-logos
+  .community-logo-gauge--two-column
+  .community-logo-gauge__button {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.full-diagnostics__stats-row--dense-communities
+  .full-diagnostics__stats-column--communities
+  .community-logo-gauge--two-column
+  .community-logo-gauge__stack-scaler
+  .community-logo-gauge__stack {
+  column-gap: clamp(3px, 0.5vw, 6px);
+  row-gap: clamp(2px, 0.4vh, 5px);
 }
 
 .full-diagnostics__stats-column--communities
@@ -14524,6 +14545,28 @@ img.community-logo-gauge__logo-image.community-logo-gauge__logo--acc {
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
 }
 
+.full-diagnostics__stats-row--split.full-diagnostics__stats-row--dense-communities {
+  grid-template-columns: minmax(0, 0.58fr) minmax(0, 1.42fr);
+}
+
+.full-diagnostics__stats-row--dense-communities .full-diagnostics__stats-column--gauges {
+  gap: clamp(4px, 0.5vh, 6px);
+}
+
+.full-diagnostics__stats-row--dense-communities
+  .full-diagnostics__stat-gauge--counter-only.journey-counter-panel__gauge {
+  --full-diagnostics-counter-value-size: clamp(16px, 2vw, 22px);
+  --full-diagnostics-counter-label-size: clamp(11px, 1.2vw, 13px);
+}
+
+.full-diagnostics__stats-row--dense-communities
+  .full-diagnostics__stat-gauge--counter-only.journey-counter-panel__gauge
+  .journey-speedometer-gauge__stat-below {
+  padding-inline: clamp(8px, 1.2vw, 12px);
+  padding-block: clamp(2px, 0.35vh, 4px);
+  gap: clamp(4px, 0.7vw, 8px);
+}
+
 .full-diagnostics__stats-column--gauges {
   display: flex;
   flex-direction: column;
@@ -16573,6 +16616,12 @@ img.community-logo-gauge__logo-image.community-logo-gauge__logo--acc {
     );
     --full-diagnostics-counter-value-size: clamp(20px, 2.4vw, 28px);
     --full-diagnostics-counter-label-size: clamp(12px, 1.4vw, 16px);
+  }
+
+  .full-diagnostics__stats-row--dense-communities
+    .full-diagnostics__stat-gauge--counter-only.journey-counter-panel__gauge {
+    --full-diagnostics-counter-value-size: clamp(16px, 2vw, 22px);
+    --full-diagnostics-counter-label-size: clamp(11px, 1.2vw, 13px);
   }
 
   .full-diagnostics__stat-gauge--counter-only.journey-counter-panel__gauge
